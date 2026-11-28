@@ -1,50 +1,10 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { fetchMovieDetail, MovieDetail, cn, fetchCategoryMovies, Movie, getImageUrl, handleImageError, fetchGenreMovies, fetchMovies, formatEpisodeDisplay, cleanEpisodeName, DEFAULT_SERVER_LABEL } from '../services/api';
+import { fetchMovieDetail, MovieDetail, cn, fetchCategoryMovies, Movie, getImageUrl, handleImageError, fetchGenreMovies, fetchMovies, formatEpisodeDisplay, cleanEpisodeName, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode } from '../services/api';
 import { List, ChevronRight, Info, Sparkles, ChevronsRight, Server, Volume2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useHistory } from '../services/HistoryContext';
 import CommentSection from '../components/CommentSection';
-
-type EpisodeSource = { svIdx: number; ep: any };
-type MergedEpisode = { key: string; label: string; sources: EpisodeSource[] };
-
-/** Khoá so khớp tập giữa các server: "Tập 01" / "tap-01" / "1" → "1" */
-const episodeKey = (ep: any): string => {
-  const fromName = cleanEpisodeName(ep?.name);
-  const fromSlug = String(ep?.slug || '').replace(/^tap-0*(?=\d)/i, '').replace(/^tap-/i, '');
-  return (fromName || fromSlug).toLowerCase().trim();
-};
-
-const episodeNumber = (key: string): number => {
-  const m = key.match(/^(\d+(?:\.\d+)?)/);
-  return m ? parseFloat(m[1]) : NaN;
-};
-
-function buildMergedEpisodes(servers: { server_data?: any[] }[]): MergedEpisode[] {
-  const map = new Map<string, MergedEpisode>();
-  servers.forEach((srv, svIdx) => {
-    (srv.server_data || []).forEach(ep => {
-      const key = episodeKey(ep);
-      if (!key) return;
-      let item = map.get(key);
-      if (!item) {
-        item = { key, label: cleanEpisodeName(ep.name) || ep.name || key, sources: [] };
-        map.set(key, item);
-      }
-      if (!item.sources.some(s => s.svIdx === svIdx)) item.sources.push({ svIdx, ep });
-    });
-  });
-  // Sắp theo số tập; tập không có số (Full, Đặc biệt...) giữ thứ tự gốc và nằm cuối
-  return Array.from(map.values()).sort((a, b) => {
-    const na = episodeNumber(a.key);
-    const nb = episodeNumber(b.key);
-    if (isNaN(na) && isNaN(nb)) return 0;
-    if (isNaN(na)) return 1;
-    if (isNaN(nb)) return -1;
-    return na - nb;
-  });
-}
 
 export default function Watch() {
   const { slug } = useParams<{ slug: string }>();

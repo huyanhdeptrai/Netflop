@@ -112,6 +112,68 @@ export const cleanEpisodeName = (name?: string | number) => {
 };
 
 /* ------------------------------------------------------------------ */
+/*  Gộp tập giữa các server (nguồn ra tập sớm / muộn khác nhau)          */
+/* ------------------------------------------------------------------ */
+
+export type EpisodeSource = { svIdx: number; ep: EpisodeItem };
+export type MergedEpisode = { key: string; label: string; sources: EpisodeSource[] };
+
+/** Khoá so khớp tập giữa các server: "Tập 01" / "tap-01" / "1" → "1" */
+export const episodeKey = (ep: { name?: string; slug?: string } | null | undefined): string => {
+  const fromName = cleanEpisodeName(ep?.name);
+  const fromSlug = String(ep?.slug || '').replace(/^tap-0*(?=\d)/i, '').replace(/^tap-/i, '');
+  return (fromName || fromSlug).toLowerCase().trim();
+};
+
+const episodeNumber = (key: string): number => {
+  const m = key.match(/^(\d+(?:\.\d+)?)/);
+  return m ? parseFloat(m[1]) : NaN;
+};
+
+/** Danh sách tập hợp nhất từ mọi server, sắp theo số tập */
+export function buildMergedEpisodes(servers: { server_data?: EpisodeItem[] }[]): MergedEpisode[] {
+  const map = new Map<string, MergedEpisode>();
+  servers.forEach((srv, svIdx) => {
+    (srv.server_data || []).forEach((ep) => {
+      const key = episodeKey(ep);
+      if (!key) return;
+      let item = map.get(key);
+      if (!item) {
+        item = { key, label: cleanEpisodeName(ep.name) || ep.name || key, sources: [] };
+        map.set(key, item);
+      }
+      if (!item.sources.some((s) => s.svIdx === svIdx)) item.sources.push({ svIdx, ep });
+    });
+  });
+  // Tập không có số (Full, Đặc biệt...) giữ thứ tự gốc và nằm cuối
+  return Array.from(map.values()).sort((a, b) => {
+    const na = episodeNumber(a.key);
+    const nb = episodeNumber(b.key);
+    if (isNaN(na) && isNaN(nb)) return 0;
+    if (isNaN(na)) return 1;
+    if (isNaN(nb)) return -1;
+    return na - nb;
+  });
+}
+
+/** "Tập 14" → 14, "Hoàn Tất (16/16)" → 16, "Full" → NaN */
+export const episodeProgress = (label?: string): number => {
+  if (!label) return NaN;
+  const nums = (String(label).replace(/\/\s*\d+/g, '').match(/\d+/g) || [])
+    .map(Number)
+    .filter((n) => n < 1000); // bỏ 1080p, 2160p...
+  return nums.length ? Math.max(...nums) : NaN;
+};
+
+/** Chọn nhãn tập mới hơn giữa 2 nguồn */
+export const laterEpisodeLabel = (a?: string, b?: string): string | undefined => {
+  const na = episodeProgress(a);
+  const nb = episodeProgress(b);
+  if (!isNaN(nb) && (isNaN(na) || nb > na)) return b;
+  return a || b;
+};
+
+/* ------------------------------------------------------------------ */
 /*  Ảnh                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -489,8 +551,12 @@ export const searchMovies = async (keyword: string, page = 1, limit = 24) => {
   let duplicates = 0;
   for (const p of pages) {
     for (const m of p.items) {
-      if (items.some((x) => x.slug === m.slug || isSameFilm(x, m))) duplicates++;
-      else items.push(m);
+      const dup = items.find((x) => x.slug === m.slug || isSameFilm(x, m));
+      if (dup) {
+        duplicates++;
+        // Giữ phim của nguồn ưu tiên nhưng hiện tập mới nhất trong các nguồn
+        dup.episode_current = laterEpisodeLabel(dup.episode_current, m.episode_current);
+      } else items.push({ ...m });
     }
   }
 
@@ -766,8 +832,22 @@ async function loadMovieDetail(slug: string): Promise<DetailResult> {
     if (!movie.poster_url) movie.poster_url = poster_url;
     if (!movie.thumb_url) movie.thumb_url = thumb_url;
   }
+  // Tập hiện tại = tập mới nhất trong các nguồn (nguồn ưu tiên có thể ra muộn hơn)
+  const latestLabel = found.reduce<string | undefined>(
+    (acc, d) => laterEpisodeLabel(acc, d.movie.episode_current),
+    movie.episode_current
+  );
+  const maxEp = Math.max(
+    0,
+    ...found.flatMap((d) => d.servers.flatMap((s) => s.server_data.map((ep) => episodeNumber(episodeKey(ep)))))
+      .filter((n) => !isNaN(n))
+  );
+  const episodeCurrent =
+    maxEp > 1 && (isNaN(episodeProgress(latestLabel)) || maxEp > episodeProgress(latestLabel))
+      ? `Tập ${maxEp}`
+      : latestLabel || movie.episode_current;
   // Giữ đúng slug người dùng truy cập để URL / lịch sử / yêu thích ổn định
-  movie = { ...movie, slug };
+  movie = { ...movie, slug, episode_current: episodeCurrent };
 
   // 5. Tên server cố định theo nguồn; KKPhim luôn đứng trước -> chỉ số `sv` trên URL ổn định
   const episodes: EpisodeServer[] = found.flatMap((d) =>

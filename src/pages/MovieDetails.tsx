@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { fetchMovieDetail, MovieDetail, getImageUrl, handleImageError, cn, fetchGenreMovies, fetchCategoryMovies, fetchMovies, Movie, formatEpisodeDisplay, cleanEpisodeName, DEFAULT_SERVER_LABEL } from '../services/api';
+import { fetchMovieDetail, MovieDetail, getImageUrl, handleImageError, cn, fetchGenreMovies, fetchCategoryMovies, fetchMovies, Movie, formatEpisodeDisplay, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode } from '../services/api';
 import { Play, Heart, Share2, Star, Calendar, Clock, Globe, Sparkles, Server, Volume2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useFavorites } from '../services/FavoritesContext';
@@ -101,6 +101,23 @@ export default function MovieDetails() {
     .filter(item => (item.srv.server_group || DEFAULT_SERVER_LABEL) === activeServerGroup);
 
   const historyItem = history.find(item => item.slug === slug);
+
+  // Danh sách tập gộp theo số tập từ mọi server; server đang chọn chỉ là ưu tiên khi bấm tập
+  const servers = movie.episodes || [];
+  const mergedEpisodes = buildMergedEpisodes(servers);
+  const pickSource = (item: MergedEpisode) => {
+    const cur = servers[selectedServerIndex];
+    const group = cur?.server_group || DEFAULT_SERVER_LABEL;
+    return (
+      item.sources.find(s => s.svIdx === selectedServerIndex) ||
+      item.sources.find(s => (servers[s.svIdx]?.server_group || DEFAULT_SERVER_LABEL) === group) ||
+      item.sources.find(s => servers[s.svIdx]?.server_name === cur?.server_name) ||
+      item.sources[0]
+    );
+  };
+  const historyKey = historyItem
+    ? episodeKey({ name: historyItem.episodeName, slug: historyItem.episodeSlug })
+    : '';
 
   let watchButtonText = "XEM PHIM";
   const firstEp = currentServer?.server_data?.[0];
@@ -372,14 +389,15 @@ export default function MovieDetails() {
             </div>
 
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-10 gap-3">
-              {currentServer?.server_data.map((ep) => {
-                const isCurrent = historyItem?.episodeSlug === ep.slug;
-                const isWatched = historyItem?.watchedEpisodes?.includes(ep.slug);
-                
+              {mergedEpisodes.map((item) => {
+                const src = pickSource(item);
+                const isCurrent = !!historyKey && historyKey === item.key;
+                const isWatched = item.sources.some(s => historyItem?.watchedEpisodes?.includes(s.ep.slug));
+
                 return (
                   <Link
-                    key={ep.slug}
-                    to={`/watch/${movie.slug}?ep=${ep.slug}&sv=${selectedServerIndex}`}
+                    key={item.key}
+                    to={`/watch/${movie.slug}?ep=${src.ep.slug}&sv=${src.svIdx}`}
                     className={cn(
                       "text-center py-3 rounded-lg font-bold transition-all border relative overflow-hidden",
                       isCurrent 
@@ -392,7 +410,7 @@ export default function MovieDetails() {
                     {isCurrent && (
                       <div className="absolute top-0 right-0 w-2 h-2 bg-primary rounded-full m-1 animate-pulse" />
                     )}
-                    {cleanEpisodeName(ep.name)}
+                    {item.label}
                   </Link>
                 );
               })}
