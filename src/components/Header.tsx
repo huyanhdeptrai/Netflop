@@ -4,6 +4,7 @@ import { Search, Heart, User, Menu, X, History, Trash2, Loader2, Sparkles, Chevr
 import { cn, searchMovies, Movie, getImageUrl, handleImageError, GENRES, COUNTRIES, CATEGORIES, formatEpisodeDisplay } from '../services/api';
 import { useHistory } from '../services/HistoryContext';
 import { motion, AnimatePresence } from 'motion/react';
+import Logo from './Logo';
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -102,7 +103,7 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
         <div className="flex items-center gap-8">
           <Link to="/" className="text-primary text-3xl font-black tracking-tighter">
-            NETFLOP
+            <Logo />
           </Link>
           
           <nav className="hidden lg:flex items-center gap-5 text-sm font-medium">
@@ -378,7 +379,7 @@ export default function Header() {
               className="fixed top-0 right-0 bottom-0 h-[100dvh] w-[280px] bg-[#1F1F1F] z-50 md:hidden flex flex-col shadow-2xl border-l border-white/5"
             >
               <div className="p-4 flex items-center justify-between border-b border-white/5 bg-[#1F1F1F]">
-                <span className="text-xl font-black text-primary tracking-tighter">NETFLOP</span>
+                <Logo className="text-xl font-black text-primary tracking-tighter" />
                 <button 
                   onClick={() => setIsMenuOpen(false)}
                   className="p-2 hover:bg-white/5 rounded-full transition-colors text-white"

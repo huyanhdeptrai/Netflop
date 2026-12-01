@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Facebook, Mail } from 'lucide-react';
+import Logo from './Logo';
 
 export default function Footer() {
   return (
@@ -10,7 +11,7 @@ export default function Footer() {
           {/* Left Section: Brand & Author */}
           <div className="md:w-[40%] space-y-6">
             <Link to="/" className="text-[#E5097F] text-4xl font-black tracking-tighter block">
-              NETFLOP
+              <Logo />
             </Link>
             <p className="text-[#B3B3B3] text-sm leading-relaxed">
               Nền tảng xem phim trực tuyến miễn phí đầu hàng Việt Nam cùng với lời khẳng định "netflix không có tuổi". 

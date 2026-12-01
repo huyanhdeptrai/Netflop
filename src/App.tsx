@@ -9,11 +9,13 @@ import CategoryPage from './pages/CategoryPage';
 import FavoritesPage from './pages/FavoritesPage';
 import HistoryPage from './pages/HistoryPage';
 import SplashScreen from './components/SplashScreen';
+import Snowfall from './components/Snowfall';
 
 export default function App() {
   return (
     <Router>
       <SplashScreen />
+      <Snowfall />
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1">
