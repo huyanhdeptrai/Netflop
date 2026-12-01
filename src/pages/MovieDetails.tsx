@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { fetchMovieDetail, MovieDetail, getImageUrl, handleImageError, cn, fetchGenreMovies, fetchCategoryMovies, fetchMovies, Movie, formatEpisodeDisplay, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode } from '../services/api';
+import { fetchMovieDetail, MovieDetail, getImageUrl, handleImageError, cn, fetchGenreMovies, fetchCategoryMovies, fetchMovies, Movie, formatEpisodeDisplay, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode, pickEpisodeSource } from '../services/api';
 import { Play, Heart, Share2, Star, Calendar, Clock, Globe, Sparkles, Server, Volume2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useFavorites } from '../services/FavoritesContext';
@@ -105,16 +105,7 @@ export default function MovieDetails() {
   // Danh sách tập gộp theo số tập từ mọi server; server đang chọn chỉ là ưu tiên khi bấm tập
   const servers = movie.episodes || [];
   const mergedEpisodes = buildMergedEpisodes(servers);
-  const pickSource = (item: MergedEpisode) => {
-    const cur = servers[selectedServerIndex];
-    const group = cur?.server_group || DEFAULT_SERVER_LABEL;
-    return (
-      item.sources.find(s => s.svIdx === selectedServerIndex) ||
-      item.sources.find(s => (servers[s.svIdx]?.server_group || DEFAULT_SERVER_LABEL) === group) ||
-      item.sources.find(s => servers[s.svIdx]?.server_name === cur?.server_name) ||
-      item.sources[0]
-    );
-  };
+  const pickSource = (item: MergedEpisode) => pickEpisodeSource(item, servers, selectedServerIndex);
   const historyKey = historyItem
     ? episodeKey({ name: historyItem.episodeName, slug: historyItem.episodeSlug })
     : '';
@@ -328,7 +319,7 @@ export default function MovieDetails() {
               
               {/* Dual Selection: 1. Server, 2. Format */}
               <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                {/* 1. Chọn Server (Chính thất / Hiền Hồ / VF3) */}
+                {/* 1. Chọn Server (Chính thất / VF3 / Hiền Hồ) */}
                 <div className="flex items-center gap-2 bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
                   <span className="text-text-muted text-xs font-semibold flex items-center gap-1">
                     <Server size={13} className="text-primary" />

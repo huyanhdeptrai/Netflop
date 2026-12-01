@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { fetchMovieDetail, MovieDetail, cn, fetchCategoryMovies, Movie, getImageUrl, handleImageError, fetchGenreMovies, fetchMovies, formatEpisodeDisplay, cleanEpisodeName, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode } from '../services/api';
+import { fetchMovieDetail, MovieDetail, cn, fetchCategoryMovies, Movie, getImageUrl, handleImageError, fetchGenreMovies, fetchMovies, formatEpisodeDisplay, cleanEpisodeName, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode, pickEpisodeSource, serverRank } from '../services/api';
 import { List, ChevronRight, Info, Sparkles, ChevronsRight, Server, Volume2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useHistory } from '../services/HistoryContext';
@@ -42,17 +42,8 @@ export default function Watch() {
   const currentMergedIndex = mergedEpisodes.findIndex(item => item.key === currentKey);
   const currentMerged = mergedEpisodes[currentMergedIndex];
 
-  // Chọn server cho một tập: ưu tiên server đang xem → cùng nguồn → cùng định dạng → server đầu tiên có tập
-  const pickSource = (item: MergedEpisode) => {
-    const cur = servers[svIndex];
-    const group = cur?.server_group || DEFAULT_SERVER_LABEL;
-    return (
-      item.sources.find(s => s.svIdx === svIndex) ||
-      item.sources.find(s => (servers[s.svIdx]?.server_group || DEFAULT_SERVER_LABEL) === group) ||
-      item.sources.find(s => servers[s.svIdx]?.server_name === cur?.server_name) ||
-      item.sources[0]
-    );
-  };
+  // Chọn server cho một tập: server đang xem → cùng nguồn → Chính thất → VF3 → Hiền Hồ
+  const pickSource = (item: MergedEpisode) => pickEpisodeSource(item, servers, svIndex);
   const episodeLink = (item: MergedEpisode) => {
     const src = pickSource(item);
     return `/watch/${movie?.slug}?ep=${src.ep.slug}&sv=${src.svIdx}`;
@@ -105,16 +96,9 @@ export default function Watch() {
           const allServers = movieData.episodes;
           const requestedIdx = allServers[currentSvIndex] ? currentSvIndex : 0;
           const requested = allServers[requestedIdx];
-          const requestedGroup = requested.server_group || DEFAULT_SERVER_LABEL;
 
-          // Thứ tự thử: server trên URL → cùng nguồn → cùng định dạng → còn lại
-          const rank = (i: number) => {
-            const s = allServers[i];
-            if (i === requestedIdx) return 0;
-            if ((s.server_group || DEFAULT_SERVER_LABEL) === requestedGroup) return 1;
-            if (s.server_name === requested.server_name) return 2;
-            return 3;
-          };
+          // Thứ tự thử: server trên URL → cùng nguồn → Chính thất → VF3 → Hiền Hồ
+          const rank = (i: number) => serverRank(allServers, requestedIdx, i);
           const order = allServers.map((_: any, i: number) => i).sort((a: number, b: number) => rank(a) - rank(b));
 
           let finalEp: any = null;
@@ -344,7 +328,7 @@ export default function Watch() {
 
             <div className="h-4 w-px bg-white/10 hidden sm:block" />
 
-            {/* 1. Chọn Server (Chính thất / Hiền Hồ / VF3) */}
+            {/* 1. Chọn Server (Chính thất / VF3 / Hiền Hồ) */}
             <div className="flex items-center gap-2 bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
               <span className="text-text-muted text-xs font-semibold flex items-center gap-1">
                 <Server size={13} className="text-primary" />

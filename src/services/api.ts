@@ -25,10 +25,13 @@ export type MovieSource = 'kkphim' | 'nguonc' | 'vsmov';
 export const SERVER_LABELS: Record<MovieSource, string> = {
   kkphim: 'Chính thất',
   nguonc: 'Hiền Hồ',
-  vsmov: 'VF3 (khá ổn, có tua intro)',
+  vsmov: 'VF3 (không quảng cáo nè)',
 };
 
 export const DEFAULT_SERVER_LABEL = SERVER_LABELS.kkphim;
+
+/** Thứ tự server khi xem: Chính thất -> VF3 -> Hiền Hồ (không có tập thì nhảy theo thứ tự này) */
+const SERVER_ORDER: MovieSource[] = ['kkphim', 'vsmov', 'nguonc'];
 
 export interface TmdbInfo {
   id?: string | number | null;
@@ -129,6 +132,38 @@ const episodeNumber = (key: string): number => {
   const m = key.match(/^(\d+(?:\.\d+)?)/);
   return m ? parseFloat(m[1]) : NaN;
 };
+
+/**
+ * Độ ưu tiên khi phải đổi server (số nhỏ = ưu tiên hơn):
+ * server đang xem → cùng nguồn (cùng định dạng trước) → nguồn tiếp theo theo SERVER_ORDER
+ * (Chính thất → VF3 → Hiền Hồ), trong mỗi nguồn ưu tiên cùng định dạng.
+ */
+export function serverRank(
+  servers: { server_group?: string; server_name: string }[],
+  curIdx: number,
+  idx: number
+): number {
+  if (idx === curIdx) return 0;
+  const group = (s?: { server_group?: string }) => s?.server_group || DEFAULT_SERVER_LABEL;
+  const cur = servers[curIdx];
+  const s = servers[idx];
+  const sameFormat = s?.server_name === cur?.server_name ? 0 : 1;
+  if (group(s) === group(cur)) return 1 + sameFormat * 0.5;
+  // Thứ tự nguồn = thứ tự xuất hiện trong danh sách server (đã xếp theo SERVER_ORDER)
+  const groups = Array.from(new Set(servers.map((x) => group(x))));
+  return 2 + groups.indexOf(group(s)) * 2 + sameFormat;
+}
+
+/** Chọn nguồn tốt nhất cho một tập theo serverRank */
+export function pickEpisodeSource(
+  item: MergedEpisode,
+  servers: { server_group?: string; server_name: string }[],
+  curIdx: number
+): EpisodeSource {
+  return item.sources.reduce((best, s) =>
+    serverRank(servers, curIdx, s.svIdx) < serverRank(servers, curIdx, best.svIdx) ? s : best
+  );
+}
 
 /** Danh sách tập hợp nhất từ mọi server, sắp theo số tập */
 export function buildMergedEpisodes(servers: { server_data?: EpisodeItem[] }[]): MergedEpisode[] {
@@ -849,8 +884,9 @@ async function loadMovieDetail(slug: string): Promise<DetailResult> {
   // Giữ đúng slug người dùng truy cập để URL / lịch sử / yêu thích ổn định
   movie = { ...movie, slug, episode_current: episodeCurrent };
 
-  // 5. Tên server cố định theo nguồn; KKPhim luôn đứng trước -> chỉ số `sv` trên URL ổn định
-  const episodes: EpisodeServer[] = found.flatMap((d) =>
+  // 5. Tên server cố định theo nguồn, xếp theo SERVER_ORDER -> chỉ số `sv` trên URL ổn định
+  const ordered = [...found].sort((a, b) => SERVER_ORDER.indexOf(a.source) - SERVER_ORDER.indexOf(b.source));
+  const episodes: EpisodeServer[] = ordered.flatMap((d) =>
     dedupeLabels(d.servers).map((srv) => ({ ...srv, server_group: SERVER_LABELS[d.source] }))
   );
   const sources = Array.from(new Set(episodes.map((e) => e.source!))) as MovieSource[];
