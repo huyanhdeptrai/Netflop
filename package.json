@@ -24,7 +24,10 @@
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
+    "@vitejs/plugin-legacy": "^6.1.1",
+    "postcss": "^8.5.34",
     "tailwindcss": "^4.1.14",
+    "terser": "^5.51.4",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
   }

@@ -10,12 +10,14 @@ import FavoritesPage from './pages/FavoritesPage';
 import HistoryPage from './pages/HistoryPage';
 import SplashScreen from './components/SplashScreen';
 import Snowfall from './components/Snowfall';
+import { IS_TV } from './tv/detect';
 
 export default function App() {
   return (
     <Router>
       <SplashScreen />
-      <Snowfall />
+      {/* TV chip yếu: bỏ hiệu ứng tuyết cho mượt */}
+      {!IS_TV && <Snowfall />}
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1">

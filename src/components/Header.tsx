@@ -5,6 +5,7 @@ import { cn, searchMovies, Movie, getImageUrl, handleImageError, GENRES, COUNTRI
 import { useHistory } from '../services/HistoryContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
+import { IS_TV } from '../tv/detect';
 import Logo from './Logo';
 
 export default function Header() {
@@ -111,7 +112,7 @@ export default function Header() {
             <Link to="/" className="hover:text-primary transition-colors whitespace-nowrap">Trang chủ</Link>
             
             {/* Phân loại Dropdown */}
-            <div className="relative group py-5 cursor-pointer">
+            <div className="relative group py-5 cursor-pointer" tabIndex={IS_TV ? 0 : undefined}>
               <span className="hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
                 Phân loại
                 <svg className="w-3 h-3 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -138,7 +139,7 @@ export default function Header() {
             <Link to="/category/tv-shows" className="hover:text-primary transition-colors whitespace-nowrap">TV Shows</Link>
             
             {/* Thể loại Dropdown */}
-            <div className="relative group py-5 cursor-pointer">
+            <div className="relative group py-5 cursor-pointer" tabIndex={IS_TV ? 0 : undefined}>
               <span className="hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
                 Thể loại
                 <svg className="w-3 h-3 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -159,7 +160,7 @@ export default function Header() {
             </div>
 
             {/* Quốc gia Dropdown */}
-            <div className="relative group py-5 cursor-pointer">
+            <div className="relative group py-5 cursor-pointer" tabIndex={IS_TV ? 0 : undefined}>
               <span className="hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
                 Quốc gia
                 <svg className="w-3 h-3 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>

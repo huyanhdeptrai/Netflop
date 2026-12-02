@@ -1,0 +1,51 @@
+/* Chỉ áp dụng khi trang nhận ra đang chạy trên TV (html.tv) */
+
+/* Ngồi xa: chữ và khung to hơn trên màn 1080p trở lên */
+@media (min-width: 1600px) {
+  html.tv {
+    font-size: 20px;
+  }
+}
+
+html.tv a:focus,
+html.tv button:focus,
+html.tv input:focus,
+html.tv textarea:focus,
+html.tv [tabindex]:focus {
+  outline: 4px solid #ff2a7a !important;
+  outline-offset: 3px;
+}
+
+/* Poster đang chọn */
+html.tv a.group:focus h3 {
+  color: #ff2a7a;
+}
+
+/* Menu xổ xuống trên header: mở khi remote đi tới (không có chuột để rê) */
+html.tv header .group:focus > div {
+  display: block;
+}
+
+html.tv header .group:focus-within > div {
+  display: block;
+}
+
+/* Chip đồ hoạ của TV yếu */
+html.tv * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.tv .glass {
+  background-color: #141414;
+}
+
+html.tv .nf-fill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 90;
+  background: #000;
+}

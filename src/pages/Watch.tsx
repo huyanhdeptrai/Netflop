@@ -4,6 +4,8 @@ import { fetchMovieDetail, MovieDetail, cn, fetchCategoryMovies, Movie, getImage
 import { List, ChevronRight, Info, Sparkles, ChevronsRight, Server, Volume2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useHistory } from '../services/HistoryContext';
+import { IS_TV } from '../tv/detect';
+import TvPlayerButton from '../tv/TvPlayerButton';
 import CommentSection from '../components/CommentSection';
 
 export default function Watch() {
@@ -288,7 +290,7 @@ export default function Watch() {
 
         {/* Player Container */}
         <div className="bg-black sm:rounded-2xl overflow-hidden shadow-2xl border-y sm:border border-white/5 mb-4 sm:mb-8">
-          <div className="aspect-video relative group">
+          <div className="aspect-video relative group nf-player">
             <iframe
               src={finalUrl}
               className="w-full h-full"
@@ -321,6 +323,7 @@ export default function Watch() {
         </div>
 
         <div className="px-4 sm:px-0">
+          {IS_TV && <TvPlayerButton key={`${currentEpisode.slug}-${svIndex}`} />}
           {/* Dual Selection: Server & Sub/Audio Format below player */}
           <div className="bg-surface p-3 sm:p-4 rounded-2xl border border-white/5 mb-6 sm:mb-8 flex flex-wrap items-center gap-3 sm:gap-5">
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold">
