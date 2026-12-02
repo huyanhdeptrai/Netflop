@@ -87,18 +87,42 @@ export default function Home() {
     <div className="pb-20">
       {/* Hero Banner */}
       {heroMovie && (
-        <section className="relative h-[60vh] sm:h-[80vh] w-full overflow-hidden">
-          <div className="absolute inset-0">
+        <section className="relative h-[72vh] sm:h-[80vh] w-full overflow-hidden bg-background">
+          {/* Điện thoại: dùng poster dọc (hợp khung dọc, nét hơn ảnh ngang bị cắt) */}
+          <div className="absolute inset-0 sm:hidden">
             <img
-              src={getImageUrl(heroMovie.thumb_url || heroMovie.poster_url)}
+              src={getImageUrl(heroMovie.poster_url || heroMovie.thumb_url)}
               alt={heroMovie.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-[center_20%]"
               referrerPolicy="no-referrer"
               onError={handleImageError}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent" />
           </div>
+
+          {/* Máy tính: ảnh ngang thường chỉ ~780px nên không kéo full màn hình.
+              Nền = chính ảnh đó làm mờ; ảnh nét đặt bên phải, mờ dần vào nền. */}
+          <div className="absolute inset-0 hidden sm:block">
+            <img
+              src={getImageUrl(heroMovie.thumb_url || heroMovie.poster_url)}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-40"
+              referrerPolicy="no-referrer"
+              onError={handleImageError}
+            />
+            <img
+              src={getImageUrl(heroMovie.thumb_url || heroMovie.poster_url)}
+              alt={heroMovie.name}
+              className="absolute right-0 top-0 h-full w-full lg:w-[72%] max-w-[1400px] object-cover object-center [mask-image:linear-gradient(to_right,transparent,black_30%)] lg:[mask-image:linear-gradient(to_right,transparent,black_35%,black_85%,transparent)]"
+              referrerPolicy="no-referrer"
+              onError={handleImageError}
+            />
+          </div>
+
+          {/* Lớp tối: trên (cho header dễ đọc), dưới (hoà vào trang), trái (cho chữ) */}
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 sm:via-background/30 to-transparent" />
+          <div className="absolute inset-0 hidden sm:block bg-gradient-to-r from-background/90 via-background/30 to-transparent" />
           
           <div className="absolute bottom-0 left-0 right-0 max-w-7xl mx-auto px-4 pb-12 sm:pb-20">
             <motion.div
