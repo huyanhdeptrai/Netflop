@@ -61,12 +61,10 @@ export default function SplashScreen() {
               style={{
                 color: '#E5097F',
                 textShadow: '0 0 10px rgba(229, 9, 127, 0.7), 0 0 20px rgba(229, 9, 127, 0.5), 0 0 40px rgba(229, 9, 127, 0.3)',
-                fontFamily: '"Arial Black", Impact, sans-serif'
               }}
             >
               {/* Mũ phát sáng nhẹ cho hợp kiểu chữ neon */}
               <Logo
-                hatClassName="w-[0.7em] left-[-0.2em] top-[-0.12em] -rotate-[24deg]"
                 hatStyle={{
                   filter:
                     'drop-shadow(0 0 3px rgba(255,255,255,0.6)) drop-shadow(0 0 10px rgba(255,60,60,0.75)) drop-shadow(0 0 22px rgba(229,9,127,0.5))',

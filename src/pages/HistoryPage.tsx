@@ -12,7 +12,7 @@ export default function HistoryPage() {
   return (
     <div className="pt-24 pb-20 px-4 max-w-7xl mx-auto min-h-[70vh]">
       <div className="flex items-center justify-between mb-12">
-        <h1 className="text-3xl font-black flex items-center gap-3">
+        <h1 className="text-2xl sm:text-3xl font-black flex items-center gap-3">
           <span className="w-1.5 h-10 bg-primary rounded-full" />
           Lịch sử xem phim
         </h1>
@@ -23,7 +23,7 @@ export default function HistoryPage() {
                 clearHistory();
               }
             }}
-            className="flex items-center gap-2 text-sm text-text-muted hover:text-primary transition-colors font-bold"
+            className="flex items-center gap-2 text-sm text-text-muted hover:text-primary transition-colors font-bold whitespace-nowrap shrink-0"
           >
             <Trash2 size={18} />
             Xóa tất cả
@@ -32,7 +32,7 @@ export default function HistoryPage() {
       </div>
 
       {history.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
           <AnimatePresence mode="popLayout">
             {history.map((item) => (
               <motion.div

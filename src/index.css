@@ -76,3 +76,27 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ---------- Điện thoại / màn cảm ứng ---------- */
+
+/* Nút chỉ hiện khi rê chuột thì trên màn cảm ứng luôn hiện */
+@media (hover: none) {
+  .touch-visible {
+    opacity: 1 !important;
+  }
+}
+
+/* iPhone tự phóng to trang khi chạm vào ô nhập có chữ < 16px */
+@media (max-width: 1023px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Bỏ ô sáng xám khi chạm trên iOS/Android */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}

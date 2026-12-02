@@ -1,12 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { searchMovies, Movie, cn, fetchMovies, getImageUrl, handleImageError } from '../services/api';
 import MovieCard from '../components/MovieCard';
-import { Search as SearchIcon, SlidersHorizontal, Home, Sparkles, AlertCircle } from 'lucide-react';
+import { Search as SearchIcon, Home, Sparkles, AlertCircle } from 'lucide-react';
 
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
+  const navigate = useNavigate();
+  const [input, setInput] = useState(query);
+  useEffect(() => setInput(query), [query]);
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const kw = input.trim();
+    if (kw) navigate(`/search?q=${encodeURIComponent(kw)}`);
+  };
   
   const [results, setResults] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(false);
@@ -67,32 +75,41 @@ export default function SearchPage() {
     <div className="pt-24 pb-20 px-4 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
         <div>
-          <h1 className="text-3xl font-black mb-2 text-white">Kết quả tìm kiếm</h1>
-          <p className="text-[#B3B3B3] text-sm md:text-base">
+          <h1 className="text-3xl font-black mb-2 text-white">{query ? 'Kết quả tìm kiếm' : 'Tìm kiếm phim'}</h1>
+          {query && <p className="text-[#B3B3B3] text-sm md:text-base">
             Tìm thấy <span className="text-primary font-bold">{Math.max(totalItems, results.length)}</span> kết quả cho từ khóa "<span className="text-primary font-bold">{query}</span>"
-          </p>
+          </p>}
         </div>
 
-        <div className="flex items-center gap-4">
-          <button className="flex items-center gap-2 bg-surface px-4 py-2 rounded-lg border border-white/5 hover:border-primary transition-all text-sm">
-            <SlidersHorizontal size={18} />
-            Bộ lọc
-          </button>
-        </div>
+        {/* Ô tìm kiếm ngay trên trang (điện thoại không có ô tìm kiếm ở header) */}
+        <form onSubmit={submitSearch} className="relative w-full md:w-80">
+          <SearchIcon size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+          <input
+            type="search"
+            enterKeyHint="search"
+            autoFocus={!query}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Tìm phim..."
+            className="w-full bg-surface border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-primary transition-all"
+          />
+        </form>
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
           {[...Array(12)].map((_, i) => (
             <div key={i} className="aspect-[2/3] skeleton rounded-xl" />
           ))}
         </div>
       ) : results.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
           {results.map((movie) => (
             <MovieCard key={movie._id} movie={movie} />
           ))}
         </div>
+      ) : !query ? (
+        <p className="text-text-muted text-center py-16">Gõ tên phim vào ô tìm kiếm ở trên nhé 🍿</p>
       ) : (
         <div className="flex flex-col items-center justify-center py-20 text-center max-w-2xl mx-auto">
           <div className="relative mb-8">

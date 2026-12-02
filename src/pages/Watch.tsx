@@ -293,6 +293,8 @@ export default function Watch() {
               src={finalUrl}
               className="w-full h-full"
               allowFullScreen
+              // Cho phép toàn màn hình / hình-trong-hình / tự phát trên điện thoại
+              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
               frameBorder="0"
             />
 
@@ -329,12 +331,12 @@ export default function Watch() {
             <div className="h-4 w-px bg-white/10 hidden sm:block" />
 
             {/* 1. Chọn Server (Chính thất / VF3 / Hiền Hồ) */}
-            <div className="flex items-center gap-2 bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
-              <span className="text-text-muted text-xs font-semibold flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-2 max-w-full bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
+              <span className="text-text-muted text-xs font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
                 <Server size={13} className="text-primary" />
                 Server:
               </span>
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {serverGroups.map((group) => {
                   const isGroupActive = activeServerGroup === group;
                   // Chỉ nhảy sang server trong nguồn này có tập đang xem (ưu tiên cùng định dạng)
@@ -348,7 +350,7 @@ export default function Watch() {
                       <span
                         key={group}
                         title={`Nguồn này chưa có ${formatEpisodeDisplay(currentEpisode.name).toLowerCase()}`}
-                        className="px-3 py-1 rounded-lg text-xs font-bold border bg-surface border-white/5 text-text-muted/40 cursor-not-allowed line-through decoration-white/20"
+                        className="px-3 py-1 rounded-lg text-xs font-bold border whitespace-nowrap bg-surface border-white/5 text-text-muted/40 cursor-not-allowed line-through decoration-white/20"
                       >
                         {group}
                       </span>
@@ -360,7 +362,7 @@ export default function Watch() {
                       key={group}
                       to={dest ? `/watch/${movie.slug}?ep=${dest.ep.slug}&sv=${dest.svIdx}` : `/watch/${movie.slug}?ep=${currentEpisode.slug}&sv=${svIndex}`}
                       className={cn(
-                        "px-3 py-1 rounded-lg text-xs font-bold transition-all border",
+                        "px-3 py-1 rounded-lg text-xs font-bold transition-all border whitespace-nowrap",
                         isGroupActive
                           ? "bg-primary border-primary text-white shadow-[0_0_10px_rgba(229,9,127,0.3)]"
                           : "bg-surface border-white/5 text-text-muted hover:text-white hover:border-primary/50"
@@ -375,12 +377,12 @@ export default function Watch() {
 
             {/* 2. Chọn Định dạng (Vietsub, Thuyết minh, Lồng tiếng...) */}
             {availableVersionsInGroup.length > 0 && (
-              <div className="flex items-center gap-2 bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
-                <span className="text-text-muted text-xs font-semibold flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-2 max-w-full bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
+                <span className="text-text-muted text-xs font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
                   <Volume2 size={13} className="text-primary" />
                   Định dạng:
                 </span>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {availableVersionsInGroup.map(({ srv, idx }) => {
                     const src = currentMerged?.sources.find(s => s.svIdx === idx);
                     if (!src && svIndex !== idx) {
@@ -388,7 +390,7 @@ export default function Watch() {
                         <span
                           key={idx}
                           title={`Định dạng này chưa có ${formatEpisodeDisplay(currentEpisode.name).toLowerCase()}`}
-                          className="px-3 py-1 rounded-lg text-xs font-bold border bg-surface border-white/5 text-text-muted/40 cursor-not-allowed line-through decoration-white/20"
+                          className="px-3 py-1 rounded-lg text-xs font-bold border whitespace-nowrap bg-surface border-white/5 text-text-muted/40 cursor-not-allowed line-through decoration-white/20"
                         >
                           {srv.server_name}
                         </span>
@@ -399,7 +401,7 @@ export default function Watch() {
                       key={idx}
                       to={`/watch/${movie.slug}?ep=${src?.ep.slug || currentEpisode.slug}&sv=${idx}`}
                       className={cn(
-                        "px-3 py-1 rounded-lg text-xs font-bold transition-all border",
+                        "px-3 py-1 rounded-lg text-xs font-bold transition-all border whitespace-nowrap",
                         svIndex === idx
                           ? "bg-white/20 border-white text-white shadow-sm"
                           : "bg-surface border-white/5 text-text-muted hover:text-white hover:border-primary/50"

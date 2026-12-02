@@ -320,12 +320,12 @@ export default function MovieDetails() {
               {/* Dual Selection: 1. Server, 2. Format */}
               <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 {/* 1. Chọn Server (Chính thất / VF3 / Hiền Hồ) */}
-                <div className="flex items-center gap-2 bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
-                  <span className="text-text-muted text-xs font-semibold flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-2 max-w-full bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
+                  <span className="text-text-muted text-xs font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
                     <Server size={13} className="text-primary" />
                     Server:
                   </span>
-                  <div className="flex gap-1.5">
+                  <div className="flex flex-wrap gap-1.5">
                     {serverGroups.map((group) => {
                       const isGroupActive = activeServerGroup === group;
                       return (
@@ -338,7 +338,7 @@ export default function MovieDetails() {
                             setSelectedServerIndex(targetIdx !== -1 ? targetIdx : movie.episodes.findIndex(s => (s.server_group || DEFAULT_SERVER_LABEL) === group));
                           }}
                           className={cn(
-                            "px-3 py-1 rounded-lg text-xs font-bold transition-all border",
+                            "px-3 py-1 rounded-lg text-xs font-bold transition-all border whitespace-nowrap",
                             isGroupActive
                               ? "bg-primary border-primary text-white shadow-[0_0_10px_rgba(229,9,127,0.3)]"
                               : "bg-surface border-white/5 text-text-muted hover:text-white hover:border-primary/50"
@@ -353,18 +353,18 @@ export default function MovieDetails() {
 
                 {/* 2. Chọn Định dạng (Vietsub, Thuyết minh, Lồng tiếng...) */}
                 {availableVersionsInGroup.length > 0 && (
-                  <div className="flex items-center gap-2 bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
-                    <span className="text-text-muted text-xs font-semibold flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-2 max-w-full bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
+                    <span className="text-text-muted text-xs font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
                       <Volume2 size={13} className="text-primary" />
                       Định dạng:
                     </span>
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       {availableVersionsInGroup.map(({ srv, idx }) => (
                         <button
                           key={idx}
                           onClick={() => setSelectedServerIndex(idx)}
                           className={cn(
-                            "px-3 py-1 rounded-lg text-xs font-bold transition-all border",
+                            "px-3 py-1 rounded-lg text-xs font-bold transition-all border whitespace-nowrap",
                             selectedServerIndex === idx
                               ? "bg-white/20 border-white text-white shadow-sm"
                               : "bg-surface border-white/5 text-text-muted hover:text-white hover:border-primary/50"
@@ -415,7 +415,7 @@ export default function MovieDetails() {
             <Sparkles size={24} className="text-primary" />
             Phim Đề Xuất
           </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
             {relatedMovies.length > 0 ? (
               relatedMovies.map((m) => (
                 <Link key={m._id} to={`/movie/${m.slug}`} className="group">

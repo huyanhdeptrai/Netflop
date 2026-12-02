@@ -104,13 +104,13 @@ export default function CategoryPage() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
           {[...Array(12)].map((_, i) => (
             <div key={i} className="aspect-[2/3] skeleton rounded-xl animate-pulse bg-white/5" />
           ))}
         </div>
       ) : movies.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
           {movies.map((movie) => (
             <MovieCard key={movie._id} movie={movie} />
           ))}

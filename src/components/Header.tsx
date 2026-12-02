@@ -4,6 +4,7 @@ import { Search, Heart, User, Menu, X, History, Trash2, Loader2, Sparkles, Chevr
 import { cn, searchMovies, Movie, getImageUrl, handleImageError, GENRES, COUNTRIES, CATEGORIES, formatEpisodeDisplay } from '../services/api';
 import { useHistory } from '../services/HistoryContext';
 import { motion, AnimatePresence } from 'motion/react';
+import { createPortal } from 'react-dom';
 import Logo from './Logo';
 
 export default function Header() {
@@ -102,7 +103,7 @@ export default function Header() {
     )}>
       <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
         <div className="flex items-center gap-8">
-          <Link to="/" className="text-primary text-3xl font-black tracking-tighter">
+          <Link to="/" className="text-primary text-[26px] sm:text-3xl font-black tracking-tighter shrink-0">
             <Logo />
           </Link>
           
@@ -180,7 +181,11 @@ export default function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-0.5 sm:gap-4">
+          {/* Điện thoại: ô tìm kiếm bị ẩn, nên có nút kính lúp dẫn tới trang tìm kiếm */}
+          <Link to="/search" title="Tìm kiếm" className="sm:hidden p-2 hover:text-primary transition-colors">
+            <Search size={20} />
+          </Link>
           <div className="relative hidden sm:block">
             <form onSubmit={handleSearch} className="relative">
               <input
@@ -269,7 +274,8 @@ export default function Header() {
 
           <div 
             className="relative"
-            onMouseEnter={() => setIsHistoryOpen(true)}
+            // Điện thoại không có rê chuột: chạm thì vào thẳng trang lịch sử, không bật popup
+            onMouseEnter={() => window.matchMedia('(hover: hover)').matches && setIsHistoryOpen(true)}
             onMouseLeave={() => setIsHistoryOpen(false)}
           >
             <Link 
@@ -344,7 +350,7 @@ export default function Header() {
           <Link 
             to="/account"
             title="Tài khoản"
-            className="p-2 hover:text-primary transition-colors"
+            className="hidden sm:block p-2 hover:text-primary transition-colors"
           >
             <User size={20} />
           </Link>
@@ -352,7 +358,7 @@ export default function Header() {
 
 
           <button 
-            className="md:hidden p-2 hover:text-primary transition-colors"
+            className="lg:hidden p-2 hover:text-primary transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -360,7 +366,8 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Menu Overlay — render ra body, vì header có backdrop-filter sẽ "nhốt" phần tử fixed bên trong */}
+      {createPortal(
       <AnimatePresence>
         {isMenuOpen && (
           <>
@@ -369,14 +376,14 @@ export default function Header() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMenuOpen(false)}
-              className="fixed inset-0 bg-black/80 backdrop-blur-md z-40 md:hidden"
+              className="fixed inset-0 bg-black/80 backdrop-blur-md z-[70] lg:hidden"
             />
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 bottom-0 h-[100dvh] w-[280px] bg-[#1F1F1F] z-50 md:hidden flex flex-col shadow-2xl border-l border-white/5"
+              className="fixed top-0 right-0 bottom-0 h-[100dvh] w-[280px] bg-[#1F1F1F] z-[80] lg:hidden flex flex-col shadow-2xl border-l border-white/5"
             >
               <div className="p-4 flex items-center justify-between border-b border-white/5 bg-[#1F1F1F]">
                 <Logo className="text-xl font-black text-primary tracking-tighter" />
@@ -626,7 +633,9 @@ export default function Header() {
             </motion.div>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+        document.body
+      )}
     </header>
   );
 }

@@ -14,7 +14,7 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie, onRemove, progress }) => {
     <Link to={`/movie/${movie.slug}`} className={cn(
       "relative overflow-hidden rounded-xl transition-transform duration-300 hover:scale-105 cursor-pointer group block"
     )}>
-      <div className="aspect-[2/3] relative">
+      <div className="aspect-[2/3] relative bg-surface">
         <img
           src={getImageUrl(movie.poster_url)}
           alt={movie.name}
@@ -32,7 +32,7 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie, onRemove, progress }) => {
         {onRemove && (
           <button
             onClick={onRemove}
-            className="absolute top-2 right-2 w-8 h-8 bg-black/60 backdrop-blur-md rounded-lg flex items-center justify-center text-white hover:bg-primary transition-colors opacity-0 group-hover:opacity-100 z-10"
+            className="absolute top-2 right-2 w-8 h-8 bg-black/60 backdrop-blur-md rounded-lg flex items-center justify-center text-white hover:bg-primary transition-colors opacity-0 group-hover:opacity-100 touch-visible z-10"
           >
             <X size={18} />
           </button>

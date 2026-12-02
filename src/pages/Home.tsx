@@ -74,7 +74,7 @@ export default function Home() {
     return (
       <div className="pt-20 px-4 max-w-7xl mx-auto">
         <div className="h-[60vh] skeleton rounded-2xl mb-12" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
           {[...Array(12)].map((_, i) => (
             <div key={i} className="aspect-[2/3] skeleton rounded-xl bg-white/5 animate-pulse" />
           ))}
@@ -142,7 +142,7 @@ export default function Home() {
               Xem tất cả <ChevronRight size={16} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
             {newMovies.map((movie) => (
               <MovieCard key={movie._id} movie={movie} />
             ))}
@@ -253,7 +253,7 @@ export default function Home() {
                 Xem tất cả <ChevronRight size={16} />
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
               {ongoingSeries.map((movie) => (
                 <MovieCard key={movie._id} movie={movie} />
               ))}
@@ -273,7 +273,7 @@ export default function Home() {
                 Xem tất cả <ChevronRight size={16} />
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
               {vietsubMovies.map((movie) => (
                 <MovieCard key={movie._id} movie={movie} />
               ))}
@@ -293,7 +293,7 @@ export default function Home() {
                 Xem tất cả <ChevronRight size={16} />
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
               {thuyetMinhMovies.map((movie) => (
                 <MovieCard key={movie._id} movie={movie} />
               ))}
@@ -312,7 +312,7 @@ export default function Home() {
               Xem tất cả <ChevronRight size={16} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
             {seriesMovies.map((movie) => (
               <MovieCard key={movie._id} movie={movie} />
             ))}
@@ -330,7 +330,7 @@ export default function Home() {
               Xem tất cả <ChevronRight size={16} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
             {singleMovies.map((movie) => (
               <MovieCard key={movie._id} movie={movie} />
             ))}
@@ -349,7 +349,7 @@ export default function Home() {
                 Xem tất cả <ChevronRight size={16} />
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
               {upcomingMovies.map((movie) => (
                 <MovieCard key={movie._id} movie={movie} />
               ))}
@@ -368,7 +368,7 @@ export default function Home() {
               Xem tất cả <ChevronRight size={16} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
             {animeMovies.map((movie) => (
               <MovieCard key={movie._id} movie={movie} />
             ))}
@@ -387,7 +387,7 @@ export default function Home() {
                 Xem tất cả <ChevronRight size={16} />
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
               {tvShows.map((movie) => (
                 <MovieCard key={movie._id} movie={movie} />
               ))}
