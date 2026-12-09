@@ -78,6 +78,8 @@ export default function Watch() {
   }, []);
 
   useEffect(() => {
+    // Bấm đổi nhanh nhiều lần: bỏ kết quả của lần bấm cũ về muộn, không cho ghi đè lần mới
+    let cancelled = false;
     const loadDetail = async () => {
       if (!slug) return;
       // Chỉ hiện skeleton khi đổi phim, đổi tập/server thì không nháy lại cả trang
@@ -85,6 +87,7 @@ export default function Watch() {
       if (isNewMovie) setLoading(true);
       try {
         const data = await fetchMovieDetail(slug);
+        if (cancelled) return;
         if (!data.status) {
           setMovie(null);
           return;
@@ -185,11 +188,12 @@ export default function Watch() {
       } catch (error) {
         console.error('Failed to fetch movie detail:', error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     loadDetail();
     window.scrollTo(0, 0);
+    return () => { cancelled = true; };
   }, [slug, currentEpSlug, currentSvIndex]);
 
   // Đổi phim thì xoá danh sách đề xuất cũ
@@ -291,7 +295,10 @@ export default function Watch() {
         {/* Player Container */}
         <div className="bg-black sm:rounded-2xl overflow-hidden shadow-2xl border-y sm:border border-white/5 mb-4 sm:mb-8">
           <div className="aspect-video relative group nf-player">
+            {/* key theo link: đổi server/định dạng là tạo iframe mới hẳn,
+                tránh trình duyệt/trang player giữ lại video cũ khi chỉ đổi src */}
             <iframe
+              key={finalUrl}
               src={finalUrl}
               className="w-full h-full"
               allowFullScreen
