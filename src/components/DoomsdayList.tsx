@@ -44,10 +44,10 @@ export default function DoomsdayList() {
 
   return (
     <section className="relative group/section rounded-2xl bg-[#10221a] p-4 sm:p-6">
-      {/* Cố định 2 dòng để điện thoại không bị rớt lẻ 1 chữ */}
-      <h2 className="font-black leading-tight mb-4">
-        <span className="block text-base sm:text-xl text-white">Ôn bài trước</span>
-        <span className="doomsday-glow block whitespace-nowrap text-[length:min(7.4vw,30px)] sm:text-5xl text-emerald-400">
+      {/* Đủ chỗ thì 1 hàng; thiếu chỗ thì cả cụm "Avengers: Doomsday" cùng xuống dòng */}
+      <h2 className="flex flex-wrap items-baseline gap-x-2.5 font-black leading-tight mb-4 text-xl sm:text-4xl">
+        <span className="whitespace-nowrap text-white">Ôn bài trước</span>
+        <span className="doomsday-glow whitespace-nowrap text-[length:min(7.4vw,30px)] sm:text-4xl text-emerald-400">
           Avengers: Doomsday
         </span>
       </h2>
