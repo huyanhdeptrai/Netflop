@@ -101,3 +101,22 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
+
+/* Tiêu đề mục ôn bài Doomsday: phát sáng xanh, thở nhẹ */
+.doomsday-glow {
+  text-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
+  animation: doomsday-glow 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes doomsday-glow {
+  to {
+    text-shadow: 0 0 8px rgba(52, 211, 153, 0.9), 0 0 30px rgba(16, 185, 129, 0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doomsday-glow { animation: none; }
+}
+
+/* TV chip yếu: giữ sáng tĩnh */
+html.tv .doomsday-glow { animation: none; }

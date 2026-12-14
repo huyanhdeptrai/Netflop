@@ -44,8 +44,12 @@ export default function DoomsdayList() {
 
   return (
     <section className="relative group/section rounded-2xl bg-[#10221a] p-4 sm:p-6">
-      <h2 className="text-2xl sm:text-3xl font-black leading-tight mb-4">
-        Ôn bài trước <span className="text-emerald-400">Avengers: Doomsday</span>
+      {/* Cố định 2 dòng để điện thoại không bị rớt lẻ 1 chữ */}
+      <h2 className="font-black leading-tight mb-4">
+        <span className="block text-base sm:text-xl text-white">Ôn bài trước</span>
+        <span className="doomsday-glow block whitespace-nowrap text-[length:min(7.4vw,30px)] sm:text-5xl text-emerald-400">
+          Avengers: Doomsday
+        </span>
       </h2>
 
       <div className="relative">
@@ -56,14 +60,16 @@ export default function DoomsdayList() {
           <ChevronRight size={24} />
         </button>
 
-        <div ref={rowRef} className="flex gap-2 sm:gap-4 overflow-x-auto py-2 px-1 scrollbar-hide scroll-smooth">
+        <div ref={rowRef} className="flex gap-2 sm:gap-4 overflow-x-auto py-5 -my-3 px-1 scrollbar-hide scroll-smooth">
           {ITEMS.map(({ order, movie }) => (
             <div key={movie.slug} className={cn('group/item relative shrink-0', order < 10 ? 'pl-9 sm:pl-[52px]' : 'pl-[60px] sm:pl-[88px]')}>
               {/* Mép phải của số luôn chui dưới poster một đoạn bằng nhau, đáy số ngang đáy poster.
-                  Rê chuột / chọn bằng remote: số được tô đặc và nhích ra. */}
+                  Rê chuột / chọn bằng remote: số được tô đặc và nhích ra.
+                  Lớp ::after tô đè lên viền: font của iPhone có nét chồng nhau, chỉ viền thì lộ vệt bên trong số. */}
               <span
                 aria-hidden="true"
-                className="absolute right-[128px] sm:right-[164px] top-[210px] sm:top-[270px] -translate-y-full text-[84px] sm:text-[120px] font-black leading-[0.74] tracking-tighter text-emerald-950 [-webkit-text-stroke:2px_#34d399] transition-[color,translate] duration-300 group-hover/item:text-emerald-400 group-hover/item:-translate-x-1.5 group-focus-within/item:text-emerald-400 group-focus-within/item:-translate-x-1.5 pointer-events-none select-none"
+                data-n={order}
+                className="absolute right-[128px] sm:right-[164px] top-[210px] sm:top-[270px] -translate-y-full text-[84px] sm:text-[120px] font-black leading-[0.74] tracking-tighter text-emerald-950 [-webkit-text-stroke:4px_#34d399] after:content-[attr(data-n)] after:absolute after:left-0 after:top-0 after:[-webkit-text-stroke:0px] transition-[color,translate] duration-300 group-hover/item:text-emerald-400 group-hover/item:-translate-x-1.5 group-focus-within/item:text-emerald-400 group-focus-within/item:-translate-x-1.5 pointer-events-none select-none"
               >
                 {order}
               </span>
