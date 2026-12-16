@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import MovieCard from './MovieCard';
 import { Movie, cn } from '../services/api';
 
@@ -79,7 +79,8 @@ export default function DoomsdayList() {
                 <MovieCard movie={movie} />
                 <span className="sr-only">Thứ tự xem: {order}</span>
                 {priority && (
-                  <span className="absolute top-2 right-2 z-10 rounded-md bg-amber-400 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-black shadow-lg pointer-events-none">
+                  <span className="pointer-events-none absolute top-2 right-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-[#0b1c16]/95 px-2 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap text-emerald-50">
+                    <Star aria-hidden="true" size={12} className="shrink-0 fill-emerald-300 text-emerald-300" />
                     Ưu tiên
                   </span>
                 )}
