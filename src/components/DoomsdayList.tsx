@@ -3,32 +3,32 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import MovieCard from './MovieCard';
 import { Movie, cn } from '../services/api';
 
-const ENCORE_SLUG = 'avengers-hoi-ket-ban-dac-biet';
 const KK = 'https://phimimg.com/upload/vod';
 
 /** Phim ôn bài trước Avengers: Doomsday, theo thứ tự nên xem (Loki có 2 phần cùng số 7) */
-const WATCH_LIST: [order: number, slug: string, name: string, originName: string, year: number, poster: string][] = [
+const WATCH_LIST: [order: number, slug: string, name: string, originName: string, year: number, poster: string, priority?: boolean][] = [
   [1, 'xmen-1-di-nhan', 'X-Men 1: Dị Nhân', 'X-Men', 2000, `${KK}/20250817-1/7596856ff41dce0eebb83d0dae8415fc.jpg`],
   [2, 'xmen-2-lien-minh-di-nhan', 'X-Men 2: Liên Minh Dị Nhân', 'X2', 2003, `${KK}/20250817-1/84d775dcda2b44f1b9660c71fcdb21df.jpg`],
   [3, 'captain-america-ke-bao-thu-dau-tien', 'Captain America: Kẻ Báo Thù Đầu Tiên', 'Captain America: The First Avenger', 2011, `${KK}/20231023-1/c57522ab9758306b8318fc880db5d43d.jpg`],
   [4, 'biet-doi-sieu-anh-hung', 'Biệt Đội Siêu Anh Hùng', 'The Avengers', 2012, `${KK}/20250517-1/2f379fa692f6cdbd440d34bf367cccfb.jpg`],
   [5, 'biet-doi-sieu-anh-hung-3-cuoc-chien-vo-cuc', 'Avengers: Cuộc Chiến Vô Cực', 'Avengers: Infinity War', 2018, `${KK}/20250517-1/ea70303d55b86c6badee2a80b839a739.jpg`],
   // Endgame dùng bản Encore (chiếu lại 2026), chỉ Hiền Hồ có
-  [6, ENCORE_SLUG, 'Avengers: Hồi Kết (Bản Đặc Biệt)', 'Avengers: Endgame Encore', 2026, 'https://img.nguonc.com/images/img-a9bc0768b2f091ff9ecb900308e34877a256a7d29a23df0719a2035d62db4cf7.png'],
-  [7, 'loki-phan-1', 'Loki (Phần 1)', 'Loki (Season 1)', 2021, 'https://phimimg.com/uploads/movies/20260713/loki-phan-1-poster.webp'],
-  [7, 'loki-phan-2', 'Loki (Phần 2)', 'Loki (Season 2)', 2023, 'https://phimimg.com/uploads/movies/20260713/loki-phan-2-poster.webp'],
+  [6, 'avengers-hoi-ket-ban-dac-biet', 'Avengers: Hồi Kết (Bản Đặc Biệt)', 'Avengers: Endgame Encore', 2026, 'https://img.nguonc.com/images/img-a9bc0768b2f091ff9ecb900308e34877a256a7d29a23df0719a2035d62db4cf7.png', true],
+  [7, 'loki-phan-1', 'Loki (Phần 1)', 'Loki (Season 1)', 2021, 'https://phimimg.com/uploads/movies/20260713/loki-phan-1-poster.webp', true],
+  [7, 'loki-phan-2', 'Loki (Phần 2)', 'Loki (Season 2)', 2023, 'https://phimimg.com/uploads/movies/20260713/loki-phan-2-poster.webp', true],
   [8, 'shangchi-va-huyen-thoai-thap-luan', 'Shang-Chi và Huyền Thoại Thập Luân', 'Shang-Chi and the Legend of the Ten Rings', 2021, `${KK}/20231018-1/85c4ec4028a7260b8f0e2ba8114d3c51.jpg`],
   [9, 'nguoi-nhen-khong-con-nha', 'Người Nhện: Không Còn Nhà', 'Spider-Man: No Way Home', 2021, `${KK}/20250828-1/08fd0a68865ce452e959ae2bf58b7a8c.jpg`],
   [10, 'chien-binh-bao-den-wakanda-bat-diet', 'Chiến Binh Báo Đen: Wakanda Bất Diệt', 'Black Panther: Wakanda Forever', 2022, `${KK}/20251211-1/81ec06db5fb6b1c0203870203c146696.jpg`],
   [11, 'captain-america-the-gioi-moi', 'Captain America: Thế Giới Mới', 'Captain America: Brave New World', 2025, `${KK}/20250218-1/3ff8eee9f7443ddc826546772c9b6e4e.jpg`],
   [12, 'deadpool-va-wolverine', 'Deadpool Và Wolverine', 'Deadpool & Wolverine', 2024, `${KK}/20250821-1/45b6b9aad03ae0aa2aceb5d73419831a.jpg`],
-  [13, 'phu-thuy-toi-thuong-da-vu-tru-hon-loan', 'Phù Thủy Tối Thượng: Đa Vũ Trụ Hỗn Loạn', 'Doctor Strange in the Multiverse of Madness', 2022, `${KK}/20250917-1/7789e2225cc29a40aa5e520147aa2f05.jpg`],
-  [14, 'biet-doi-sam-set', 'Biệt Đội Sấm Sét*', 'Thunderbolts*', 2025, `${KK}/20250511-1/10a7c938fbcb8c8bcfd2b136e4ed73f6.jpg`],
-  [15, 'bo-tu-sieu-dang-buoc-di-dau-tien', 'Bộ Tứ Siêu Đẳng: Bước Đi Đầu Tiên', 'The Fantastic Four: First Steps', 2025, `${KK}/20250731-1/7aed471679716567816ac015ad586391.jpg`],
+  [13, 'phu-thuy-toi-thuong-da-vu-tru-hon-loan', 'Phù Thủy Tối Thượng: Đa Vũ Trụ Hỗn Loạn', 'Doctor Strange in the Multiverse of Madness', 2022, `${KK}/20250917-1/7789e2225cc29a40aa5e520147aa2f05.jpg`, true],
+  [14, 'biet-doi-sam-set', 'Biệt Đội Sấm Sét*', 'Thunderbolts*', 2025, `${KK}/20250511-1/10a7c938fbcb8c8bcfd2b136e4ed73f6.jpg`, true],
+  [15, 'bo-tu-sieu-dang-buoc-di-dau-tien', 'Bộ Tứ Siêu Đẳng: Bước Đi Đầu Tiên', 'The Fantastic Four: First Steps', 2025, `${KK}/20250731-1/7aed471679716567816ac015ad586391.jpg`, true],
 ];
 
-const ITEMS = WATCH_LIST.map(([order, slug, name, origin_name, year, poster_url]) => ({
+const ITEMS = WATCH_LIST.map(([order, slug, name, origin_name, year, poster_url, priority]) => ({
   order,
+  priority,
   movie: { _id: slug, slug, name, origin_name, year, poster_url, thumb_url: poster_url, modified: { time: '' } } as Movie,
 }));
 
@@ -61,7 +61,7 @@ export default function DoomsdayList() {
         </button>
 
         <div ref={rowRef} className="flex gap-2 sm:gap-4 overflow-x-auto py-5 -my-3 px-1 scrollbar-hide scroll-smooth">
-          {ITEMS.map(({ order, movie }) => (
+          {ITEMS.map(({ order, movie, priority }) => (
             <div key={movie.slug} className={cn('group/item relative shrink-0', order < 10 ? 'pl-9 sm:pl-[52px]' : 'pl-[60px] sm:pl-[88px]')}>
               {/* Mép phải của số luôn chui dưới poster một đoạn bằng nhau, đáy số ngang đáy poster.
                   Rê chuột / chọn bằng remote: số được tô đặc và nhích ra.
@@ -78,9 +78,9 @@ export default function DoomsdayList() {
                 <div className="absolute inset-x-0 top-0 h-[210px] sm:h-[270px] rounded-xl shadow-[-12px_0_18px_rgba(0,0,0,0.75)]" />
                 <MovieCard movie={movie} />
                 <span className="sr-only">Thứ tự xem: {order}</span>
-                {movie.slug === ENCORE_SLUG && (
+                {priority && (
                   <span className="absolute top-2 right-2 z-10 rounded-md bg-amber-400 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-black shadow-lg pointer-events-none">
-                    Encore
+                    Ưu tiên
                   </span>
                 )}
               </div>
