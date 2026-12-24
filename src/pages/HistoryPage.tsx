@@ -3,7 +3,8 @@ import { useHistory } from '../services/HistoryContext';
 import MovieCard from '../components/MovieCard';
 import { History, Trash2, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
 import { formatEpisodeDisplay } from '../services/api';
 
 export default function HistoryPage() {

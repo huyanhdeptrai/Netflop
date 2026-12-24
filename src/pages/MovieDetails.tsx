@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchMovieDetail, MovieDetail, getImageUrl, handleImageError, cn, fetchGenreMovies, fetchCategoryMovies, fetchMovies, Movie, formatEpisodeDisplay, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode, pickEpisodeSource } from '../services/api';
 import { Play, Heart, Share2, Star, Calendar, Clock, Globe, Sparkles, Server, Volume2 } from 'lucide-react';
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
 import { useFavorites } from '../services/FavoritesContext';
 import { useHistory } from '../services/HistoryContext';
 

@@ -13,6 +13,12 @@ function detect(): boolean {
   }
   const ua = navigator.userAgent;
   if (TV_UA.test(ua)) return true;
+  // Trình duyệt đời cũ, không cảm ứng, không phải máy tính: gần như chắc là TV
+  if (
+    document.documentElement.classList.contains('no-flex-gap') &&
+    !navigator.maxTouchPoints &&
+    !/windows|macintosh|iphone|ipad/i.test(ua)
+  ) return true;
   // Android không cảm ứng, không phải điện thoại = TV box
   return /android/i.test(ua) && !/mobile/i.test(ua) && !navigator.maxTouchPoints;
 }

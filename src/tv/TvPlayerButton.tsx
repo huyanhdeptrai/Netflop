@@ -39,7 +39,7 @@ export default function TvPlayerButton() {
     setTimeout(() => {
       if (box.isConnected !== false && !doc.fullscreenElement && !doc.webkitFullscreenElement) fill();
     }, 800);
-    box.querySelector('iframe')?.focus();
+    (box.querySelector('[data-tv-keys]') || box.querySelector('iframe'))?.focus();
   };
 
   return (

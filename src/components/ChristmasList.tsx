@@ -149,8 +149,8 @@ export default function ChristmasList() {
       <div className="relative h-[164px] sm:h-[200px] bg-gradient-to-b from-[#0c1733] to-[#1d3364]">
         <NightScene />
         {/* Thiếu chỗ thì cả cụm "Noel cold đơn" cùng xuống dòng */}
-        <h2 className="relative flex flex-wrap gap-x-1.5 sm:gap-x-2.5 px-4 sm:px-6 pt-4 sm:pt-6 font-black leading-tight text-[22px] sm:text-4xl text-white">
-          <span>Chút không khí cho đêm</span>{' '}
+        <h2 className="relative px-4 sm:px-6 pt-4 sm:pt-6 font-black leading-tight text-[22px] sm:text-4xl text-white">
+          Chút không khí cho đêm{' '}
           <span className="whitespace-nowrap">
             Noel <span className="noel-cold">cold</span> đơn
           </span>

@@ -2,10 +2,12 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { fetchMovieDetail, MovieDetail, cn, fetchCategoryMovies, Movie, getImageUrl, handleImageError, fetchGenreMovies, fetchMovies, formatEpisodeDisplay, cleanEpisodeName, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode, pickEpisodeSource, serverRank } from '../services/api';
 import { List, ChevronRight, Info, Sparkles, ChevronsRight, Server, Volume2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
 import { useHistory } from '../services/HistoryContext';
 import { IS_TV } from '../tv/detect';
 import TvPlayerButton from '../tv/TvPlayerButton';
+import TvVideo from '../tv/TvVideo';
 import CommentSection from '../components/CommentSection';
 
 export default function Watch() {
@@ -22,6 +24,9 @@ export default function Watch() {
   const [showControls, setShowControls] = useState(true);
   const { updateHistory, history } = useHistory();
   const progressRef = useRef<number>(0);
+  // TV: link phim gốc không phát được thì quay về trình phát nhúng
+  const [failedStream, setFailedStream] = useState('');
+  const realTimeRef = useRef(false);
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedSlugRef = useRef<string | null>(null);
 
@@ -240,7 +245,8 @@ export default function Watch() {
     };
 
     const interval = setInterval(() => {
-      progressRef.current += 5; // Increment by 5s every 5s
+      // Trình phát riêng trên TV báo giờ thật; trình phát nhúng thì ước lượng 5s mỗi 5s
+      if (!realTimeRef.current) progressRef.current += 5;
       saveProgress();
     }, 5000);
 
@@ -273,6 +279,9 @@ export default function Watch() {
   const finalUrl = timeParam 
     ? `${embedUrl}${embedUrl.includes('?') ? '&' : '?'}t=${timeParam}` 
     : embedUrl;
+  const streamUrl = currentEpisode.link_m3u8;
+  const useTvVideo = IS_TV && !!streamUrl && failedStream !== streamUrl;
+  realTimeRef.current = useTvVideo;
 
   return (
     <div className="pb-20">
@@ -297,15 +306,25 @@ export default function Watch() {
           <div className="aspect-video relative group nf-player">
             {/* key theo link: đổi server/định dạng là tạo iframe mới hẳn,
                 tránh trình duyệt/trang player giữ lại video cũ khi chỉ đổi src */}
-            <iframe
-              key={finalUrl}
-              src={finalUrl}
-              className="w-full h-full"
-              allowFullScreen
-              // Cho phép toàn màn hình / hình-trong-hình / tự phát trên điện thoại
-              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-              frameBorder="0"
-            />
+            {useTvVideo ? (
+              <TvVideo
+                key={streamUrl}
+                src={streamUrl}
+                start={progressRef.current}
+                onTime={(s) => { progressRef.current = s; }}
+                onFail={() => setFailedStream(streamUrl)}
+              />
+            ) : (
+              <iframe
+                key={finalUrl}
+                src={finalUrl}
+                className="w-full h-full"
+                allowFullScreen
+                // Cho phép toàn màn hình / hình-trong-hình / tự phát trên điện thoại
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                frameBorder="0"
+              />
+            )}
 
             {/* Next Episode Overlay Button */}
             <AnimatePresence>

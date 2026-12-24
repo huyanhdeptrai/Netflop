@@ -3,7 +3,7 @@ import { fetchMovies, fetchCategoryMovies, Movie, CATEGORIES, getImageUrl, handl
 import MovieCard from '../components/MovieCard';
 import ChristmasList from '../components/ChristmasList';
 import { ChevronRight, ChevronLeft, Play, Info, Sparkles, Flame, Film, Tv, Radio, Clock, Mic, MessageSquare } from 'lucide-react';
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
 import { Link } from 'react-router-dom';
 import { useHistory } from '../services/HistoryContext';
 

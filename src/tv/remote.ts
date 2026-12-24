@@ -62,9 +62,28 @@ function pick(from: HTMLElement, dir: Dir, list: HTMLElement[]): HTMLElement | n
   return best;
 }
 
+/** Chrome < 61 không hiểu scrollIntoView({ block: 'center' }) nên tự tính */
+const NATIVE_SCROLL = 'scrollBehavior' in document.documentElement.style;
+
+function scrollToEl(el: HTMLElement) {
+  if (NATIVE_SCROLL) {
+    el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    return;
+  }
+  const row = el.closest('.overflow-x-auto');
+  if (row) {
+    const a = el.getBoundingClientRect();
+    const b = row.getBoundingClientRect();
+    if (a.left < b.left + 24) row.scrollLeft += a.left - b.left - 24;
+    else if (a.right > b.right - 24) row.scrollLeft += a.right - b.right + 24;
+  }
+  const r = el.getBoundingClientRect();
+  window.scrollTo(0, window.pageYOffset + r.top - (window.innerHeight - r.height) / 2);
+}
+
 function focusEl(el: HTMLElement) {
   el.focus({ preventScroll: true });
-  if (!inHeader(el)) el.scrollIntoView({ block: 'center', inline: 'nearest' });
+  if (!inHeader(el)) scrollToEl(el);
 }
 
 /** Điểm bắt đầu khi chưa chọn gì (vừa mở trang) */
@@ -133,6 +152,12 @@ export function initRemote() {
       const typing = !!el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && !!el.value;
       // Đang gõ chữ: trái / phải để di chuyển con trỏ
       if (typing && (dir === 'left' || dir === 'right')) return;
+      // Đang chọn trình phát: trái / phải để tua; toàn màn hình thì không nhảy đi đâu cả
+      if (el?.hasAttribute('data-tv-keys')) {
+        const doc = document as any;
+        const full = doc.fullscreenElement || doc.webkitFullscreenElement || document.querySelector('.nf-fill');
+        if (full || dir === 'left' || dir === 'right') return;
+      }
       if (move(dir)) e.preventDefault();
     },
     true

@@ -3,7 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Search, Heart, User, Menu, X, History, Trash2, Loader2, Sparkles, ChevronRight } from 'lucide-react';
 import { cn, searchMovies, Movie, getImageUrl, handleImageError, GENRES, COUNTRIES, CATEGORIES, formatEpisodeDisplay } from '../services/api';
 import { useHistory } from '../services/HistoryContext';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
 import { createPortal } from 'react-dom';
 import { IS_TV } from '../tv/detect';
 import Logo from './Logo';

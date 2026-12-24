@@ -12,7 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       // JS chạy được trên trình duyệt TV đời cũ (Tizen, webOS, Android TV)
       legacy({
-        targets: ['chrome >= 49'],
+        targets: ['chrome >= 38'], // LG webOS 3 (2016-2017) = Chrome 38, Samsung 2017 = Chrome 47
         modernTargets: ['chrome >= 64', 'edge >= 79', 'firefox >= 67', 'safari >= 12'],
         modernPolyfills: [
           'es.global-this',

@@ -40,8 +40,23 @@ html.tv .glass {
   background-color: #141414;
 }
 
+/* Viền chọn nằm trong khung phim, toàn màn hình thì bỏ */
+html.tv .nf-tv-video:focus {
+  outline-offset: -4px;
+}
+
+html.tv .nf-fill .nf-tv-video:focus,
+html.tv .nf-player:fullscreen .nf-tv-video:focus {
+  outline: none !important;
+}
+
+html.tv .nf-player:-webkit-full-screen .nf-tv-video:focus {
+  outline: none !important;
+}
+
 html.tv .nf-fill {
-  position: fixed;
+  /* !important: CSS giữ tỉ lệ 16:9 cho Chrome < 88 đặt position: relative với độ ưu tiên cao hơn */
+  position: fixed !important;
   top: 0;
   left: 0;
   width: 100vw;

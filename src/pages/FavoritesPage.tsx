@@ -3,7 +3,7 @@ import { useFavorites } from '../services/FavoritesContext';
 import MovieCard from '../components/MovieCard';
 import { Heart, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
 
 export default function FavoritesPage() {
   const { favorites, toggleFavorite } = useFavorites();
