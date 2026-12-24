@@ -156,7 +156,7 @@ export default function Home() {
       {/* Movie Sections */}
       <div className="max-w-7xl mx-auto px-4 mt-8 space-y-12">
 
-        {/* Phim cho đêm Noel cô đơn */}
+        {/* Chút không khí cho đêm Noel cold đơn */}
         <ChristmasList />
 
         {/* Phim Mới Cập Nhật */}
