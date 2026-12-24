@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { fetchMovies, fetchCategoryMovies, Movie, CATEGORIES, getImageUrl, handleImageError, formatEpisodeDisplay } from '../services/api';
 import MovieCard from '../components/MovieCard';
-import DoomsdayList from '../components/DoomsdayList';
+import ChristmasList from '../components/ChristmasList';
 import { ChevronRight, ChevronLeft, Play, Info, Sparkles, Flame, Film, Tv, Radio, Clock, Mic, MessageSquare } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
@@ -156,8 +156,8 @@ export default function Home() {
       {/* Movie Sections */}
       <div className="max-w-7xl mx-auto px-4 mt-8 space-y-12">
 
-        {/* Ôn bài trước Avengers: Doomsday */}
-        <DoomsdayList />
+        {/* Phim cho đêm Noel cô đơn */}
+        <ChristmasList />
 
         {/* Phim Mới Cập Nhật */}
         <section>
