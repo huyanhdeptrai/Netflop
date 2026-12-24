@@ -37,6 +37,8 @@ export interface TmdbInfo {
   id?: string | number | null;
   type?: string | null;
   season?: number | null;
+  vote_average?: number;
+  vote_count?: number;
 }
 
 export interface Movie {
@@ -57,6 +59,7 @@ export interface Movie {
   quality?: string;
   episode_current?: string;
   tmdb?: TmdbInfo;
+  imdb?: { id?: string | null; vote_average?: number; vote_count?: number };
   source?: MovieSource;
 }
 
@@ -90,6 +93,7 @@ export interface MovieDetail extends Movie {
   director: string[];
   category: { id: string; name: string; slug: string }[];
   country: { id: string; name: string; slug: string }[];
+  trailer_url?: string;
   episodes: EpisodeServer[];
 }
 
@@ -209,6 +213,45 @@ export const laterEpisodeLabel = (a?: string, b?: string): string | undefined =>
 };
 
 /* ------------------------------------------------------------------ */
+/*  Nhãn và chữ hiển thị trên thẻ phim                                  */
+/* ------------------------------------------------------------------ */
+
+const MIN_VOTES = 5;
+
+/** Điểm thật từ IMDb, không có thì lấy TMDB. Quá ít lượt chấm thì không hiện */
+export const getRating = (m: Pick<Movie, 'imdb' | 'tmdb'>): { score: string; source: 'IMDb' | 'TMDB'; votes: number } | null => {
+  for (const [source, info] of [['IMDb', m.imdb], ['TMDB', m.tmdb]] as const) {
+    const score = Number(info?.vote_average) || 0;
+    const votes = Number(info?.vote_count) || 0;
+    if (score > 0 && votes >= MIN_VOTES) return { score: score.toFixed(1), source, votes };
+  }
+  return null;
+};
+
+/** Phim nào cũng có Vietsub nên chỉ gắn nhãn khi có thêm thuyết minh / lồng tiếng */
+export const audioBadge = (lang?: string): string => {
+  const dubbed = /thuyết minh/i.test(lang || '');
+  const voiced = /lồng tiếng/i.test(lang || '');
+  if (dubbed && voiced) return 'TM + Lồng tiếng';
+  return dubbed ? 'Thuyết minh' : voiced ? 'Lồng tiếng' : '';
+};
+
+/** "Hoàn Tất (16/16)" → "Trọn bộ 16 tập", phim lẻ "Full" thì khỏi ghi */
+export const shortEpisode = (label?: string): string => {
+  if (!label || /^full$/i.test(label.trim())) return '';
+  if (/trailer/i.test(label)) return 'Sắp chiếu';
+  const done = label.match(/hoàn tất\s*\((\d+)/i);
+  return done ? `Trọn bộ ${done[1]} tập` : label;
+};
+
+/** Mô tả từ API là HTML của bên thứ ba: chỉ lấy phần chữ */
+export const plainText = (html?: string): string => {
+  if (!html) return '';
+  const doc = new DOMParser().parseFromString(html.replace(/<\/(p|div)>|<br\s*\/?>/gi, '$&\n'), 'text/html');
+  return (doc.body.textContent || '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+};
+
+/* ------------------------------------------------------------------ */
 /*  Ảnh                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -308,9 +351,9 @@ const toYear = (v: unknown): number => {
 };
 
 const splitList = (v: unknown): string[] => {
-  if (Array.isArray(v)) return v.map(String).map(s => s.trim()).filter(Boolean);
-  if (typeof v === 'string') return v.split(',').map(s => s.trim()).filter(Boolean);
-  return [];
+  const list = Array.isArray(v) ? v.map(String) : typeof v === 'string' ? v.split(',') : [];
+  // Có nguồn ghi hẳn chữ "Đang cập nhật" thay vì để trống
+  return list.map(s => s.trim()).filter(s => s && !/^đang cập nhật$/i.test(s));
 };
 
 type FilmRef = Pick<Movie, 'name' | 'origin_name' | 'year'> & { tmdb?: TmdbInfo };
@@ -457,7 +500,25 @@ const NGUONC_CATEGORY_MAP: Record<string, string> = {
   'phim-le': 'phim-le',
   'tv-shows': 'tv-shows',
   'hoat-hinh': 'hoat-hinh',
-  'phim-bo-dang-chieu': 'phim-dang-chieu',
+};
+
+/**
+ * Hai danh mục này cả KKPhim lẫn NguonC đều đã bỏ (404), nên lọc từ danh sách phim bộ
+ * theo nhãn tập: "Tập 10" là còn đang chiếu, "Hoàn Tất (8/8)" là đã trọn bộ.
+ * Mỗi trang lọc ra số phim hơi khác nhau; limit chọn sao cho còn lại chừng 20 phim.
+ */
+const isFinished = (m: Movie) => /hoàn tất|full|trọn bộ/i.test(m.episode_current || '');
+const DERIVED_CATEGORIES: Record<string, { limit: number; keep: (m: Movie) => boolean }> = {
+  'phim-bo-dang-chieu': { limit: 64, keep: (m) => !isFinished(m) },
+  'phim-bo-hoan-thanh': { limit: 32, keep: isFinished },
+};
+
+const fetchDerivedCategory = async (category: string, page: number): Promise<ListResult> => {
+  const { limit, keep } = DERIVED_CATEGORIES[category];
+  const res = kkListToResult(await getJSON(`${API_BASE_URL}/v1/api/danh-sach/phim-bo?page=${page}&limit=${limit}`), page);
+  if (!res) return emptyList(page);
+  // Không biết tổng số phim sau khi lọc nên để 0, chỉ giữ số trang
+  return makeListResult(res.items.filter(keep), { ...res.pagination, totalItems: 0 });
 };
 
 const vsmovListToResult = (res: any, page: number): ListResult | null => {
@@ -502,6 +563,7 @@ export const fetchMoviesV1 = (page = 1) =>
 
 export const fetchCategoryMovies = (category: string, page = 1) => {
   if (category === 'phim-moi-cap-nhat' || category === 'phim-moi') return fetchMovies(page);
+  if (DERIVED_CATEGORIES[category]) return fetchDerivedCategory(category, page);
   const nc = NGUONC_CATEGORY_MAP[category];
   return listWithFallback(
     `${API_BASE_URL}/v1/api/danh-sach/${category}?page=${page}`,
@@ -808,6 +870,12 @@ const SOURCES: {
   { id: 'vsmov', detail: fetchVsmovDetail, search: (kw) => searchVsmov(kw, 1, 20) },
 ];
 
+/** Thông tin một phim chỉ từ nguồn của nó, nhẹ hơn fetchMovieDetail (dùng cho banner trang chủ) */
+export const fetchMovieInfo = async (movie: Movie): Promise<MovieInfo | null> => {
+  const src = SOURCES.find((s) => s.id === movie.source) || SOURCES[0];
+  return (await src.detail(movie.slug))?.movie || null;
+};
+
 /** Khi slug khác nhau giữa các nguồn: tìm theo tên rồi khớp TMDB / tên gốc + năm */
 async function findBySearch(src: (typeof SOURCES)[number], ref: FilmRef): Promise<SourceDetail | null> {
   const keywords = Array.from(new Set([ref.name, ref.origin_name].filter(Boolean)));
@@ -911,18 +979,18 @@ export const fetchMovieDetail = async (slug: string): Promise<any> => {
 };
 
 export const CATEGORIES = [
-  { slug: 'phim-moi-cap-nhat', name: 'Phim Mới Cập Nhật', icon: '🍿' },
-  { slug: 'phim-bo', name: 'Phim Bộ', icon: '📺' },
-  { slug: 'phim-le', name: 'Phim Lẻ', icon: '🎬' },
-  { slug: 'phim-vietsub', name: 'Phim Vietsub', icon: '💬' },
-  { slug: 'phim-thuyet-minh', name: 'Phim Thuyết Minh', icon: '🎙️' },
-  { slug: 'phim-long-tieng', name: 'Phim Lồng Tiếng', icon: '🔊' },
-  { slug: 'phim-bo-dang-chieu', name: 'Phim Bộ Đang Chiếu', icon: '⚡' },
-  { slug: 'phim-bo-hoan-thanh', name: 'Phim Trọn Bộ', icon: '✅' },
-  { slug: 'phim-sap-chieu', name: 'Phim Sắp Chiếu', icon: '⏰' },
-  { slug: 'hoat-hinh', name: 'Hoạt Hình', icon: '🦄' },
-  { slug: 'tv-shows', name: 'TV Shows', icon: '🎭' },
-  { slug: 'subteam', name: 'Subteam', icon: '⭐' }
+  { slug: 'phim-moi-cap-nhat', name: 'Phim Mới Cập Nhật' },
+  { slug: 'phim-bo', name: 'Phim Bộ' },
+  { slug: 'phim-le', name: 'Phim Lẻ' },
+  { slug: 'phim-vietsub', name: 'Phim Vietsub' },
+  { slug: 'phim-thuyet-minh', name: 'Phim Thuyết Minh' },
+  { slug: 'phim-long-tieng', name: 'Phim Lồng Tiếng' },
+  { slug: 'phim-bo-dang-chieu', name: 'Phim Bộ Đang Chiếu' },
+  { slug: 'phim-bo-hoan-thanh', name: 'Phim Trọn Bộ' },
+  { slug: 'phim-sap-chieu', name: 'Phim Sắp Chiếu' },
+  { slug: 'hoat-hinh', name: 'Hoạt Hình' },
+  { slug: 'tv-shows', name: 'TV Shows' },
+  { slug: 'subteam', name: 'Subteam' }
 ];
 
 export const GENRES = [
@@ -946,7 +1014,31 @@ export const GENRES = [
   { slug: 'hoc-duong', name: 'Học Đường' },
   { slug: 'the-thao', name: 'Thể Thao' },
   { slug: 'bi-an', name: 'Bí Ẩn' },
-  { slug: 'kinh-dien', name: 'Kinh Điển' }
+  { slug: 'kinh-dien', name: 'Kinh Điển' },
+  { slug: 'lich-su', name: 'Lịch Sử' },
+  { slug: 'tre-em', name: 'Trẻ Em' },
+  { slug: 'mien-tay', name: 'Miền Tây' }
+];
+
+/** Không để trong menu, nhưng trang chi tiết phim có dẫn tới */
+export const OTHER_GENRES = [
+  { slug: 'phim-ngan', name: 'Ngắn' },
+  { slug: 'phim-18', name: '18+' }
+];
+
+export const OTHER_COUNTRIES = [
+  { slug: 'au-my', name: 'Âu Mỹ' },
+  { slug: 'bo-dao-nha', name: 'Bồ Đào Nha' },
+  { slug: 'chau-phi', name: 'Châu Phi' },
+  { slug: 'malaysia', name: 'Malaysia' },
+  { slug: 'na-uy', name: 'Na Uy' },
+  { slug: 'nam-phi', name: 'Nam Phi' },
+  { slug: 'uae', name: 'UAE' },
+  { slug: 'ukraina', name: 'Ukraina' },
+  { slug: 'y', name: 'Ý' },
+  { slug: 'dan-mach', name: 'Đan Mạch' },
+  { slug: 'a-rap-xe-ut', name: 'Ả Rập Xê Út' },
+  { slug: 'quoc-gia-khac', name: 'Quốc Gia Khác' }
 ];
 
 export const COUNTRIES = [

@@ -1,61 +1,54 @@
-import React from 'react';
-import { useFavorites } from '../services/FavoritesContext';
-import MovieCard from '../components/MovieCard';
-import { Heart, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
+import MovieCard from '../components/MovieCard';
+import { GRID_CLASS } from '../components/MovieGrid';
+import { useFavorites } from '../services/FavoritesContext';
+import { useTitle } from '../hooks/useTitle';
 
 export default function FavoritesPage() {
   const { favorites, toggleFavorite } = useFavorites();
+  useTitle('Yêu thích');
 
   return (
-    <div className="pt-24 pb-20 px-4 max-w-7xl mx-auto min-h-[70vh]">
-      <div className="flex items-center justify-between mb-12">
-        <h1 className="text-2xl sm:text-3xl font-black flex items-center gap-3">
-          <span className="w-1.5 h-10 bg-primary rounded-full" />
-          Danh sách Yêu thích
+    <div className="pt-20 sm:pt-24 pb-20 px-4 max-w-7xl mx-auto min-h-[70vh]">
+      <div className="flex items-center justify-between gap-4 mb-6 sm:mb-10">
+        <h1 className="text-2xl sm:text-3xl font-black">
+          Yêu thích
         </h1>
-        <span className="text-text-muted font-medium">
-          {favorites.length} phim đã lưu
-        </span>
+        {favorites.length > 0 && <span className="text-text-muted text-sm font-medium shrink-0">{favorites.length} phim</span>}
       </div>
 
       {favorites.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-5 sm:gap-6">
-          {favorites.map((movie) => (
-            <motion.div
-              key={movie._id}
-              layout
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-            >
-              <MovieCard 
-                movie={movie} 
-                onRemove={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  toggleFavorite(movie);
-                }}
-              />
-            </motion.div>
-          ))}
+        <div className={GRID_CLASS}>
+          <AnimatePresence mode="popLayout">
+            {/* Phim mới thả tim hiện trước */}
+            {favorites.slice().reverse().map((movie) => (
+              <motion.div
+                key={movie._id}
+                layout
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+              >
+                <MovieCard
+                  movie={movie}
+                  onRemove={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleFavorite(movie);
+                  }}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-24 h-24 bg-surface rounded-full flex items-center justify-center mb-6 border border-white/5">
-            <Heart size={48} className="text-text-muted opacity-20" />
-          </div>
-          <h2 className="text-2xl font-bold mb-3">Danh sách của bạn đang trống</h2>
-          <p className="text-text-muted max-w-md mb-8">
-            Hãy khám phá và lưu lại những bộ phim yêu thích để xem lại bất cứ lúc nào nhé!
-          </p>
-          <Link 
-            to="/" 
-            className="btn-primary flex items-center gap-2 px-8"
-          >
-            Khám phá ngay
-            <ArrowRight size={20} />
+          <h2 className="text-xl sm:text-2xl font-bold mb-3">Chưa thả tim phim nào</h2>
+          <p className="text-text-muted max-w-md mb-8">Bấm trái tim ở trang phim để lưu lại, lúc nào rảnh thì vào đây xem.</p>
+          <Link to="/" className="btn-primary px-8 py-3">
+            Tìm phim xem
           </Link>
         </div>
       )}

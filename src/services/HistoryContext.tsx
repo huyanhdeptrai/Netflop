@@ -42,6 +42,13 @@ const sanitize = (item: HistoryItem): HistoryItem => ({
   watchedEpisodes: item.watchedEpisodes,
 });
 
+/** Link xem tiếp đúng tập, đúng server, đúng phút. Phim lẻ xem xong rồi thì mở lại trang phim */
+export const resumeUrl = (item: HistoryItem): string => {
+  if (!item.isSeries && item.progress >= 95) return `/movie/${item.slug}`;
+  const sv = item.serverIndex !== undefined ? `&sv=${item.serverIndex}` : '';
+  return `/watch/${item.slug}?ep=${item.episodeSlug || ''}${sv}&t=${Math.floor(item.currentTime || 0)}`;
+};
+
 interface HistoryContextType {
   history: HistoryItem[];
   updateHistory: (item: HistoryItem) => void;

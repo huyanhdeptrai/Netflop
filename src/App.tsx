@@ -8,6 +8,10 @@ import SearchPage from './pages/SearchPage';
 import CategoryPage from './pages/CategoryPage';
 import FavoritesPage from './pages/FavoritesPage';
 import HistoryPage from './pages/HistoryPage';
+import AccountPage from './pages/AccountPage';
+import NotFoundPage from './pages/NotFoundPage';
+import BottomNav from './components/BottomNav';
+import ScrollManager from './components/ScrollManager';
 import SplashScreen from './components/SplashScreen';
 import Snowfall from './components/Snowfall';
 import { IS_TV } from './tv/detect';
@@ -15,6 +19,7 @@ import { IS_TV } from './tv/detect';
 export default function App() {
   return (
     <Router>
+      <ScrollManager />
       <SplashScreen />
       {/* TV chip yếu: bỏ hiệu ứng tuyết cho mượt */}
       {!IS_TV && <Snowfall />}
@@ -29,11 +34,13 @@ export default function App() {
             <Route path="/category/:category" element={<CategoryPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/resume" element={<HistoryPage />} />
-            <Route path="/account" element={<div className="pt-24 px-4 text-center text-2xl font-bold">Tính năng đang phát triển</div>} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
         
         <Footer />
+        <BottomNav />
       </div>
     </Router>
   );

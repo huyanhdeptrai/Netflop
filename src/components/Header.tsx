@@ -1,13 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Search, Heart, User, Menu, X, History, Trash2, Loader2, Sparkles, ChevronRight } from 'lucide-react';
+import { Search, Heart, User, Menu, X, History, Trash2, Loader2, ChevronRight } from 'lucide-react';
 import { cn, searchMovies, Movie, getImageUrl, handleImageError, GENRES, COUNTRIES, CATEGORIES, formatEpisodeDisplay } from '../services/api';
-import { useHistory } from '../services/HistoryContext';
+import { resumeUrl, useHistory } from '../services/HistoryContext';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
 import { createPortal } from 'react-dom';
-import { IS_TV } from '../tv/detect';
 import Logo from './Logo';
+
+const NAV_LINKS = [
+  { to: '/category/phim-bo', label: 'Phim bộ' },
+  { to: '/category/phim-le', label: 'Phim lẻ' },
+  { to: '/category/hoat-hinh', label: 'Hoạt hình' },
+  { to: '/category/tv-shows', label: 'TV Shows' },
+];
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -17,6 +23,8 @@ export default function Header() {
   const [liveResults, setLiveResults] = useState<Movie[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  // Từ khoá trang tìm kiếm đang hiện kết quả, khỏi bật gợi ý đè lên chính kết quả đó
+  const searchedRef = useRef('');
   const [isMobileGenresOpen, setIsMobileGenresOpen] = useState(false);
   const [isMobileCountriesOpen, setIsMobileCountriesOpen] = useState(false);
   const navigate = useNavigate();
@@ -34,6 +42,13 @@ export default function Header() {
   useEffect(() => {
     setIsMenuOpen(false);
     setShowDropdown(false);
+    // Chọn xong trong menu xổ xuống thì đóng menu lại
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.closest('header nav')) active.blur();
+    // Ô trên header là ô tìm kiếm duy nhất ở màn rộng, nên luôn khớp với từ khoá trên link
+    const q = location.pathname === '/search' ? (new URLSearchParams(location.search).get('q') || '').trim() : '';
+    searchedRef.current = q;
+    if (q) setSearchQuery(q);
   }, [location]);
 
   useEffect(() => {
@@ -62,7 +77,7 @@ export default function Header() {
         const data = await searchMovies(searchQuery.trim());
         if (cancelled) return;
         setLiveResults((data.data?.items || []).slice(0, 5));
-        setShowDropdown(true);
+        if (searchQuery.trim() !== searchedRef.current) setShowDropdown(true);
       } catch (err) {
         console.error('Live search failed:', err);
       } finally {
@@ -98,55 +113,65 @@ export default function Header() {
     );
   };
 
+  const navClass = (to: string) =>
+    cn(
+      'hover:text-primary transition-colors whitespace-nowrap',
+      location.pathname === to ? 'text-white font-bold' : 'text-white/75'
+    );
+
+  const mobileNavClass = (to: string) =>
+    cn(
+      'flex items-center justify-between p-3 rounded-xl font-bold transition-all',
+      location.pathname === to ? 'bg-primary/10 text-primary' : 'text-text-muted hover:bg-white/5 hover:text-white'
+    );
+
   return (
     <header className={cn(
       "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-      isScrolled ? "glass h-16" : "bg-transparent h-20"
+      isScrolled ? "glass h-14 sm:h-16" : "bg-transparent border-b border-transparent h-16 sm:h-20"
     )}>
       <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-5 xl:gap-8">
           <Link to="/" className="text-primary text-[26px] sm:text-3xl font-black tracking-tighter shrink-0">
             <Logo />
           </Link>
           
-          <nav className="hidden lg:flex items-center gap-5 text-sm font-medium">
-            <Link to="/" className="hover:text-primary transition-colors whitespace-nowrap">Trang chủ</Link>
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-[13px] xl:text-sm font-medium">
+            <Link to="/" className={cn(navClass('/'), 'hidden xl:block')}>Trang chủ</Link>
             
             {/* Phân loại Dropdown */}
-            <div className="relative group py-5 cursor-pointer" tabIndex={IS_TV ? 0 : undefined}>
-              <span className="hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
+            <div className="relative group py-5 cursor-pointer" tabIndex={0}>
+              <span className="text-white/75 hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
                 Phân loại
                 <svg className="w-3 h-3 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
               </span>
-              <div className="absolute top-full left-0 bg-[#1A1A1A] border border-white/10 rounded-2xl p-4 shadow-2xl hidden group-hover:block w-[380px] z-50">
-                <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="absolute top-full left-0 bg-[#1A1A1A] border border-white/10 rounded-2xl p-4 shadow-2xl hidden group-hover:block group-focus-within:block w-[340px] z-50">
+                <div className="grid grid-cols-2 gap-1 text-[13px]">
                   {CATEGORIES.map(cat => (
                     <Link
                       key={cat.slug}
                       to={`/category/${cat.slug}`}
-                      className="flex items-center gap-2 p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-primary"
+                      className="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-primary"
                     >
-                      <span className="text-base">{cat.icon}</span>
-                      <span className="font-semibold">{cat.name}</span>
+                      {cat.name}
                     </Link>
                   ))}
                 </div>
               </div>
             </div>
 
-            <Link to="/category/phim-bo" className="hover:text-primary transition-colors whitespace-nowrap">Phim bộ</Link>
-            <Link to="/category/phim-le" className="hover:text-primary transition-colors whitespace-nowrap">Phim lẻ</Link>
-            <Link to="/category/hoat-hinh" className="hover:text-primary transition-colors whitespace-nowrap">Hoạt hình</Link>
-            <Link to="/category/tv-shows" className="hover:text-primary transition-colors whitespace-nowrap">TV Shows</Link>
+            {NAV_LINKS.map((link) => (
+              <Link key={link.to} to={link.to} className={navClass(link.to)}>{link.label}</Link>
+            ))}
             
             {/* Thể loại Dropdown */}
-            <div className="relative group py-5 cursor-pointer" tabIndex={IS_TV ? 0 : undefined}>
-              <span className="hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
+            <div className="relative group py-5 cursor-pointer" tabIndex={0}>
+              <span className="text-white/75 hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
                 Thể loại
                 <svg className="w-3 h-3 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
               </span>
-              <div className="absolute top-full left-1/2 -translate-x-1/2 bg-[#1A1A1A] border border-white/10 rounded-2xl p-4 shadow-2xl hidden group-hover:block w-[450px] z-50">
-                <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="absolute top-full left-1/2 -translate-x-1/2 bg-[#1A1A1A] border border-white/10 rounded-2xl p-4 shadow-2xl hidden group-hover:block group-focus-within:block w-[450px] z-50">
+                <div className="grid grid-cols-3 gap-1 text-[13px]">
                   {GENRES.map(genre => (
                     <Link
                       key={genre.slug}
@@ -161,13 +186,13 @@ export default function Header() {
             </div>
 
             {/* Quốc gia Dropdown */}
-            <div className="relative group py-5 cursor-pointer" tabIndex={IS_TV ? 0 : undefined}>
-              <span className="hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
+            <div className="relative group py-5 cursor-pointer" tabIndex={0}>
+              <span className="text-white/75 hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap">
                 Quốc gia
                 <svg className="w-3 h-3 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
               </span>
-              <div className="absolute top-full left-1/2 -translate-x-1/2 bg-[#1A1A1A] border border-white/10 rounded-2xl p-4 shadow-2xl hidden group-hover:block w-[320px] z-50">
-                <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="absolute top-full left-1/2 -translate-x-1/2 bg-[#1A1A1A] border border-white/10 rounded-2xl p-4 shadow-2xl hidden group-hover:block group-focus-within:block w-[320px] z-50">
+                <div className="grid grid-cols-2 gap-1 text-[13px]">
                   {COUNTRIES.map(country => (
                     <Link
                       key={country.slug}
@@ -183,7 +208,7 @@ export default function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-0.5 sm:gap-4">
+        <div className="flex items-center gap-0.5 sm:gap-2 xl:gap-3">
           {/* Điện thoại: ô tìm kiếm bị ẩn, nên có nút kính lúp dẫn tới trang tìm kiếm */}
           <Link to="/search" title="Tìm kiếm" className="sm:hidden p-2 hover:text-primary transition-colors">
             <Search size={20} />
@@ -193,12 +218,13 @@ export default function Header() {
               <input
                 type="text"
                 placeholder="Tìm kiếm phim..."
-                className="bg-[#1F1F1F] border border-white/10 rounded-full py-1.5 pl-4 pr-10 text-sm focus:outline-none focus:border-primary transition-all w-48 lg:w-64"
+                className="bg-[#1F1F1F] border border-white/10 rounded-full py-1.5 pl-4 pr-10 text-sm focus:outline-none focus:border-primary transition-all w-48 lg:w-40 xl:w-56"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => searchQuery.trim() && setShowDropdown(true)}
+                onKeyDown={(e) => e.key === 'Escape' && setShowDropdown(false)}
               />
-              <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-primary">
+              <button type="submit" aria-label="Tìm kiếm" className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-primary">
                 {isSearching ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
               </button>
             </form>
@@ -232,7 +258,7 @@ export default function Header() {
                                   <img 
                                     src={getImageUrl(movie.poster_url)} 
                                     alt={movie.name} 
-                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                                    className="w-full h-full object-cover"
                                     referrerPolicy="no-referrer"
                                     onError={handleImageError}
                                   />
@@ -241,27 +267,22 @@ export default function Header() {
                                   <h4 className="text-xs font-bold truncate group-hover:text-primary transition-colors">
                                     {highlightText(movie.name, searchQuery)}
                                   </h4>
-                                  <div className="flex items-center gap-2 mt-1">
-                                    {movie.year > 0 && <span className="text-[10px] text-text-muted">{movie.year}</span>}
-                                    <span className="text-[10px] px-1.5 py-0.5 bg-white/5 rounded text-text-muted truncate">{movie.episode_current || movie.lang || 'Phim'}</span>
-                                  </div>
+                                  <p className="text-[11px] text-text-muted mt-1 truncate">
+                                    {[movie.year || null, movie.episode_current || movie.lang].filter(Boolean).join(' • ')}
+                                  </p>
                                 </div>
                               </Link>
                             ))}
                           </div>
                           <button
                             onClick={handleSearch}
-                            className="w-full mt-2 p-2 text-xs font-black text-primary hover:bg-primary/10 rounded-xl transition-all flex items-center justify-center gap-2 border-t border-white/5"
+                            className="w-full mt-2 p-2.5 text-xs font-bold text-primary hover:underline text-left truncate"
                           >
-                            XEM TẤT CẢ KẾT QUẢ CHO "{searchQuery}"
-                            <Sparkles size={14} />
+                            Xem tất cả kết quả cho "{searchQuery}"
                           </button>
                         </>
                       ) : (
-                        <div className="p-8 text-center">
-                          <Search size={32} className="mx-auto text-text-muted opacity-20 mb-2" />
-                          <p className="text-xs text-text-muted">Không có phim rồi bro ơi</p>
-                        </div>
+                        <p className="p-3 text-sm text-text-muted">Không có phim rồi bro ơi</p>
                       )}
                     </div>
                   </motion.div>
@@ -270,13 +291,13 @@ export default function Header() {
             </AnimatePresence>
           </div>
 
-          <Link to="/favorites" title="Yêu thích" className="p-2 hover:text-primary transition-colors">
+          <Link to="/favorites" title="Yêu thích" className="hidden sm:block p-2 hover:text-primary transition-colors">
             <Heart size={20} />
           </Link>
 
           <div 
-            className="relative"
-            // Điện thoại không có rê chuột: chạm thì vào thẳng trang lịch sử, không bật popup
+            className="relative hidden sm:block"
+            // Màn cảm ứng không có rê chuột: chạm thì vào thẳng trang lịch sử, không bật popup
             onMouseEnter={() => window.matchMedia('(hover: hover)').matches && setIsHistoryOpen(true)}
             onMouseLeave={() => setIsHistoryOpen(false)}
           >
@@ -285,7 +306,7 @@ export default function Header() {
               title="Xem tiếp"
               className="p-2 hover:text-primary transition-colors block"
             >
-              <History size={20} className={cn("transition-all", isHistoryOpen && "text-primary drop-shadow-[0_0_8px_rgba(229,9,127,0.5)]")} />
+              <History size={20} className={cn("transition-colors", isHistoryOpen && "text-primary")} />
             </Link>
 
             <AnimatePresence>
@@ -306,7 +327,7 @@ export default function Header() {
                         <div className="divide-y divide-white/5">
                           {history.slice(0, 4).map((item) => (
                             <div key={item._id} className="p-3 hover:bg-white/5 transition-colors group relative">
-                              <Link to={`/movie/${item.slug}`} className="flex gap-3">
+                              <Link to={resumeUrl(item)} className="flex gap-3">
                                 <div className="w-20 aspect-video rounded-lg overflow-hidden shrink-0 relative">
                                   <img src={getImageUrl(item.thumb_url || item.poster_url)} alt={item.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" onError={handleImageError} />
                                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/40">
@@ -337,10 +358,7 @@ export default function Header() {
                           ))}
                         </div>
                       ) : (
-                        <div className="p-8 text-center">
-                          <History size={32} className="mx-auto text-text-muted opacity-20 mb-2" />
-                          <p className="text-xs text-text-muted">Chưa có lịch sử xem</p>
-                        </div>
+                        <p className="p-4 text-sm text-text-muted">Chưa có lịch sử xem</p>
                       )}
                     </div>
                   </div>
@@ -360,6 +378,7 @@ export default function Header() {
 
 
           <button 
+            aria-label="Menu"
             className="lg:hidden p-2 hover:text-primary transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
@@ -459,9 +478,9 @@ export default function Header() {
                           ))}
                           <button
                             onClick={handleSearch}
-                            className="w-full mt-1 p-3 text-xs font-black text-primary hover:bg-primary/10 rounded-lg transition-all border-t border-white/5"
+                            className="w-full mt-1 p-3 text-xs font-bold text-primary hover:underline text-left"
                           >
-                            XEM TẤT CẢ KẾT QUẢ...
+                            Xem tất cả kết quả
                           </button>
                         </div>
                       </motion.div>
@@ -470,61 +489,12 @@ export default function Header() {
                 </div>
 
                 <nav className="flex flex-col gap-2 text-left">
-                  <Link 
-                    to="/" 
-                    className={cn(
-                      "flex items-center justify-between p-3 rounded-xl font-bold transition-all",
-                      location.pathname === '/' ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-white/5 hover:text-white"
-                    )}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Trang chủ
-                    <ChevronRight size={16} className="opacity-50" />
-                  </Link>
-                  <Link 
-                    to="/category/phim-bo" 
-                    className={cn(
-                      "flex items-center justify-between p-3 rounded-xl font-bold transition-all",
-                      location.pathname === '/category/phim-bo' ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-white/5 hover:text-white"
-                    )}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Phim bộ
-                    <ChevronRight size={16} className="opacity-50" />
-                  </Link>
-                  <Link 
-                    to="/category/phim-le" 
-                    className={cn(
-                      "flex items-center justify-between p-3 rounded-xl font-bold transition-all",
-                      location.pathname === '/category/phim-le' ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-white/5 hover:text-white"
-                    )}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Phim lẻ
-                    <ChevronRight size={16} className="opacity-50" />
-                  </Link>
-                  <Link 
-                    to="/category/hoat-hinh" 
-                    className={cn(
-                      "flex items-center justify-between p-3 rounded-xl font-bold transition-all",
-                      location.pathname === '/category/hoat-hinh' ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-white/5 hover:text-white"
-                    )}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Hoạt hình
-                    <ChevronRight size={16} className="opacity-50" />
-                  </Link>
-                  <Link 
-                    to="/category/tv-shows" 
-                    className={cn(
-                      "flex items-center justify-between p-3 rounded-xl font-bold transition-all",
-                      location.pathname === '/category/tv-shows' ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-white/5 hover:text-white"
-                    )}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    TV Shows
-                    <ChevronRight size={16} className="opacity-50" />
-                  </Link>
+                  {[{ to: '/', label: 'Trang chủ' }, ...NAV_LINKS].map((link) => (
+                    <Link key={link.to} to={link.to} className={mobileNavClass(link.to)} onClick={() => setIsMenuOpen(false)}>
+                      {link.label}
+                      <ChevronRight size={16} className="opacity-50" />
+                    </Link>
+                  ))}
 
                   {/* Mobile Thể loại Accordion */}
                   <div className="space-y-1">
@@ -543,12 +513,12 @@ export default function Header() {
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden bg-black/20 rounded-xl pl-3"
                         >
-                          <div className="grid grid-cols-2 gap-1 p-2 text-xs">
+                          <div className="grid grid-cols-2 gap-1 p-2 text-sm">
                             {GENRES.map(genre => (
                               <Link
                                 key={genre.slug}
                                 to={`/category/${genre.slug}`}
-                                className="p-2 text-text-muted hover:text-primary transition-colors text-left"
+                                className="px-2 py-2.5 text-text-muted hover:text-primary transition-colors text-left"
                                 onClick={() => setIsMenuOpen(false)}
                               >
                                 {genre.name}
@@ -577,12 +547,12 @@ export default function Header() {
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden bg-black/20 rounded-xl pl-3"
                         >
-                          <div className="grid grid-cols-2 gap-1 p-2 text-xs">
+                          <div className="grid grid-cols-2 gap-1 p-2 text-sm">
                             {COUNTRIES.map(country => (
                               <Link
                                 key={country.slug}
                                 to={`/category/${country.slug}`}
-                                className="p-2 text-text-muted hover:text-primary transition-colors text-left"
+                                className="px-2 py-2.5 text-text-muted hover:text-primary transition-colors text-left"
                                 onClick={() => setIsMenuOpen(false)}
                               >
                                 {country.name}

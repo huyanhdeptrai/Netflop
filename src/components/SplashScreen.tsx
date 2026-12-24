@@ -44,7 +44,7 @@ export default function SplashScreen() {
           <div 
             className="absolute inset-0 z-0"
             style={{
-              backgroundImage: `url('/image_7.png')`,
+              backgroundImage: `url('/image_7.webp')`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
               backgroundRepeat: 'no-repeat',

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Send } from 'lucide-react';
 
 interface Comment {
   id: string;
@@ -74,35 +73,26 @@ export default function CommentSection({ movieId }: { movieId: string }) {
   };
 
   return (
-    <section className="bg-surface p-6 rounded-2xl border border-white/5">
-      <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
-        <Play size={20} className="text-primary fill-primary" />
-        Bình luận
-      </h3>
+    <section>
+      <h2 className="text-lg font-bold mb-4">Bình luận</h2>
 
       <div className="space-y-8">
         {/* Input Area */}
-        <div className="flex gap-4">
-          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-            <Play size={16} className="text-primary fill-primary" />
-          </div>
-          <div className="flex-1">
+        <div>
             <textarea
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="Viết bình luận của bạn..."
-              className="w-full bg-background border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-primary transition-all resize-none h-24 text-white"
+              className="w-full bg-surface border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-primary transition-all resize-none h-24 text-white"
             />
             <div className="flex justify-end mt-2">
               <button 
                 onClick={handleSend}
-                className="btn-primary py-1.5 px-6 text-sm flex items-center gap-2"
+                className="btn-primary py-2 px-6 text-sm"
               >
-                <Send size={14} />
                 Gửi
               </button>
             </div>
-          </div>
         </div>
 
         {/* Comment List */}

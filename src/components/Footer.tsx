@@ -1,13 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Mail } from 'lucide-react';
 import Logo from './Logo';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0A0A0A] border-t border-white/10 pt-16 pb-8">
+    <footer className="bg-[#0A0A0A] border-t border-white/10 pt-12 sm:pt-16 pb-28 sm:pb-8">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="flex flex-col md:flex-row justify-between gap-12 mb-16">
+        <div className="flex flex-col md:flex-row justify-between gap-10 mb-12 sm:mb-16">
           {/* Left Section: Brand & Author */}
           <div className="md:w-[40%] space-y-6">
             <Link to="/" className="text-[#E5097F] text-4xl font-black tracking-tighter block">
@@ -23,7 +22,7 @@ export default function Footer() {
           </div>
 
           {/* Right Section: Links & Social */}
-          <div className="flex flex-col sm:flex-row gap-12 md:gap-24">
+          <div className="flex gap-16 md:gap-24">
             {/* Column 1: Hỗ trợ */}
             <div className="space-y-6">
               <h4 className="text-white font-bold text-base">Hỗ trợ</h4>
@@ -33,19 +32,17 @@ export default function Footer() {
                     href="https://www.facebook.com/huyanhneee/" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 text-[#B3B3B3] hover:text-[#E5097F] transition-all group"
+                    className="text-[#B3B3B3] hover:text-[#E5097F] text-sm font-medium transition-colors"
                   >
-                    <Facebook size={20} className="group-hover:scale-110 transition-transform" />
-                    <span className="text-sm font-medium">Facebook</span>
+                    Facebook
                   </a>
                 </li>
                 <li>
                   <a 
                     href="mailto:depmedi126@gmail.com"
-                    className="flex items-center gap-3 text-[#B3B3B3] hover:text-[#E5097F] transition-all group"
+                    className="text-[#B3B3B3] hover:text-[#E5097F] text-sm font-medium transition-colors"
                   >
-                    <Mail size={20} className="group-hover:scale-110 transition-transform" />
-                    <span className="text-sm font-medium">Gửi Email</span>
+                    Gửi Email
                   </a>
                 </li>
               </ul>

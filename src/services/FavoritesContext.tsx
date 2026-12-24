@@ -25,16 +25,43 @@ interface Toast {
   type: 'add' | 'remove';
 }
 
+/** Bỏ danh sách tập, mô tả...: anime dài cả nghìn tập lưu vào sẽ làm đầy localStorage */
+const slim = (m: Movie): Movie => ({
+  _id: m._id,
+  name: m.name,
+  slug: m.slug,
+  origin_name: m.origin_name,
+  poster_url: m.poster_url,
+  thumb_url: m.thumb_url,
+  year: m.year,
+  modified: m.modified,
+  type: m.type,
+  lang: m.lang,
+  quality: m.quality,
+  episode_current: m.episode_current,
+  tmdb: m.tmdb,
+  imdb: m.imdb,
+  source: m.source,
+});
+
 export const FavoritesProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [favorites, setFavorites] = useState<Movie[]>(() => {
-    const saved = localStorage.getItem('netflop_favorites');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('netflop_favorites') || '[]');
+      return Array.isArray(parsed) ? parsed.map(slim) : [];
+    } catch {
+      return [];
+    }
   });
 
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   useEffect(() => {
-    localStorage.setItem('netflop_favorites', JSON.stringify(favorites));
+    try {
+      localStorage.setItem('netflop_favorites', JSON.stringify(favorites));
+    } catch (err) {
+      console.warn('Không lưu được danh sách yêu thích:', err);
+    }
   }, [favorites]);
 
   const addToast = (message: string, type: 'add' | 'remove') => {
@@ -51,7 +78,7 @@ export const FavoritesProvider: React.FC<{ children: ReactNode }> = ({ children 
       setFavorites((prev) => prev.filter((f) => f._id !== movie._id));
       addToast(`Đã xóa ${movie.name} khỏi Danh sách Yêu thích.`, 'remove');
     } else {
-      setFavorites((prev) => [...prev, movie]);
+      setFavorites((prev) => [...prev, slim(movie)]);
       addToast(`💖 Đã thêm ${movie.name} vào Danh sách Yêu thích.`, 'add');
     }
   };
@@ -64,7 +91,7 @@ export const FavoritesProvider: React.FC<{ children: ReactNode }> = ({ children 
     <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite }}>
       {children}
       {/* Toast Container */}
-      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 items-center pointer-events-none">
+      <div className="fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 items-center pointer-events-none">
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
@@ -72,7 +99,7 @@ export const FavoritesProvider: React.FC<{ children: ReactNode }> = ({ children 
               initial={{ opacity: 0, y: 50, scale: 0.8 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.2 } }}
-              className="bg-surface border border-white/10 px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 pointer-events-auto"
+              className="bg-surface border border-white/10 px-5 py-3 rounded-2xl shadow-2xl w-max max-w-[88vw] flex items-center gap-3 pointer-events-auto"
             >
               <span className="text-sm font-medium text-white">
                 {toast.message}

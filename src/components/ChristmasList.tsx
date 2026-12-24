@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import MovieCard from './MovieCard';
 import { Movie, cn } from '../services/api';
+import { useRowScroll } from '../hooks/useRowScroll';
 import { IS_TV } from '../tv/detect';
 
 const KK = 'https://phimimg.com/upload/vod';
@@ -122,27 +123,7 @@ const arrowClass =
   'absolute top-[149px] -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#0b1530] border border-white/20 hidden sm:flex items-center justify-center transition-colors hover:bg-primary hover:border-primary text-white';
 
 export default function ChristmasList() {
-  const rowRef = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-
-  const updateEdge = () => {
-    const el = rowRef.current;
-    if (!el) return;
-    const start = el.scrollLeft < 8;
-    const end = el.scrollLeft + el.clientWidth > el.scrollWidth - 8;
-    setEdge((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-  };
-
-  useEffect(() => {
-    updateEdge();
-    window.addEventListener('resize', updateEdge);
-    return () => window.removeEventListener('resize', updateEdge);
-  }, []);
-
-  const scroll = (dir: 1 | -1) => {
-    const el = rowRef.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
-  };
+  const { rowRef, edge, updateEdge, scroll } = useRowScroll(MOVIES.length);
 
   return (
     <section className="relative overflow-hidden rounded-2xl bg-[#2a4274]">

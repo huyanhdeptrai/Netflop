@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { fetchMovieDetail, MovieDetail, cn, fetchCategoryMovies, Movie, getImageUrl, handleImageError, fetchGenreMovies, fetchMovies, formatEpisodeDisplay, cleanEpisodeName, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode, pickEpisodeSource, serverRank } from '../services/api';
-import { List, ChevronRight, Info, Sparkles, ChevronsRight, Server, Volume2 } from 'lucide-react';
+import { fetchMovieDetail, MovieDetail, cn, Movie, getImageUrl, handleImageError, formatEpisodeDisplay, shortEpisode, DEFAULT_SERVER_LABEL, episodeKey, buildMergedEpisodes, MergedEpisode, pickEpisodeSource, serverRank } from '../services/api';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-client'; // bản không cần Proxy, TV cũ mới chạy được
 import { useHistory } from '../services/HistoryContext';
@@ -9,6 +9,10 @@ import { IS_TV } from '../tv/detect';
 import TvPlayerButton from '../tv/TvPlayerButton';
 import TvVideo from '../tv/TvVideo';
 import CommentSection from '../components/CommentSection';
+import EpisodeGrid from '../components/EpisodeGrid';
+import { fetchRelatedMovies } from '../services/related';
+import { useTitle } from '../hooks/useTitle';
+import NotFoundPage from './NotFoundPage';
 
 export default function Watch() {
   const { slug } = useParams<{ slug: string }>();
@@ -58,8 +62,10 @@ export default function Watch() {
   const hasCurrentEp = (idx: number) => !!currentMerged?.sources.some(s => s.svIdx === idx);
 
   const nextMerged = currentMergedIndex !== -1 ? mergedEpisodes[currentMergedIndex + 1] : undefined;
+  const prevMerged = currentMergedIndex > 0 ? mergedEpisodes[currentMergedIndex - 1] : undefined;
   const isSeries = movie?.type === 'series' || mergedEpisodes.length > 1;
   const showNextButton = isSeries && nextMerged;
+  useTitle(movie && currentEpisode ? `${isSeries ? `${formatEpisodeDisplay(currentEpisode.name)} - ` : ''}${movie.name}` : undefined);
 
   // Handle idle state for controls
   useEffect(() => {
@@ -140,55 +146,6 @@ export default function Watch() {
             progressRef.current = 0;
           }
 
-          // Robust fetching for related movies
-          const fetchRelated = async () => {
-            try {
-              let items: Movie[] = [];
-              
-              // 1. Try by genre first
-              if (movieData.category && movieData.category.length > 0) {
-                const genreSlug = movieData.category[0].slug;
-                const genreData = await fetchGenreMovies(genreSlug, 1);
-                if (genreData.data?.items?.length > 0) {
-                  items = genreData.data.items;
-                }
-              }
-
-              // 2. If no genre items, try by type
-              if (items.length === 0) {
-                const typeMap: Record<string, string> = {
-                  'series': 'phim-bo',
-                  'single': 'phim-le',
-                  'hoathinh': 'hoat-hinh',
-                  'tvshows': 'tv-shows'
-                };
-                const typeSlug = typeMap[movieData.type] || 'phim-moi';
-                const typeData = await fetchCategoryMovies(typeSlug, 1);
-                if (typeData.data?.items?.length > 0) {
-                  items = typeData.data.items;
-                }
-              }
-
-              // 3. Final fallback: Latest movies
-              if (items.length === 0) {
-                const latestData = await fetchMovies(1);
-                if (latestData.items?.length > 0) {
-                  items = latestData.items;
-                }
-              }
-
-              const filtered = items
-                .filter((m: Movie) => m.slug !== slug)
-                .slice(0, 8);
-              setRelatedMovies(filtered);
-            } catch (err) {
-              console.error('Failed to fetch related movies:', err);
-              // Fallback to latest on error
-              fetchMovies(1).then(d => setRelatedMovies(d.items?.slice(0, 8) || []));
-            }
-          };
-
-          if (isNewMovie) fetchRelated();
         }
       } catch (error) {
         console.error('Failed to fetch movie detail:', error);
@@ -197,14 +154,17 @@ export default function Watch() {
       }
     };
     loadDetail();
-    window.scrollTo(0, 0);
     return () => { cancelled = true; };
   }, [slug, currentEpSlug, currentSvIndex]);
 
-  // Đổi phim thì xoá danh sách đề xuất cũ
+  // Phim đề xuất chỉ tải lại khi đổi phim, đổi tập / server thì giữ nguyên
   useEffect(() => {
     setRelatedMovies([]);
-  }, [slug]);
+    if (!movie) return;
+    let cancelled = false;
+    fetchRelatedMovies(movie, 8).then((items) => !cancelled && setRelatedMovies(items));
+    return () => { cancelled = true; };
+  }, [movie?._id]);
 
   // Helper to parse duration string (e.g., "45 phút", "120 phút", "2 giờ")
   const parseDuration = (timeStr: string): number => {
@@ -273,7 +233,7 @@ export default function Watch() {
     );
   }
 
-  if (!movie || !currentEpisode) return <div className="pt-24 text-center">Không tìm thấy tập phim.</div>;
+  if (!movie || !currentEpisode) return <NotFoundPage message="Phim này chưa có tập nào để xem." />;
 
   const embedUrl = currentEpisode.link_embed;
   const finalUrl = timeParam 
@@ -292,17 +252,11 @@ export default function Watch() {
           <ChevronRight size={12} />
           <Link to={`/movie/${movie.slug}`} className="hover:text-primary">{movie.name}</Link>
           <ChevronRight size={12} />
-          <span className="text-primary font-bold">{formatEpisodeDisplay(currentEpisode.name)}</span>
-          {currentServer && (
-            <>
-              <ChevronRight size={12} />
-              <span className="text-text-muted">({currentServer.server_group || DEFAULT_SERVER_LABEL} - {currentServer.server_name})</span>
-            </>
-          )}
+          <span className="text-white">{formatEpisodeDisplay(currentEpisode.name)}</span>
         </div>
 
         {/* Player Container */}
-        <div className="bg-black sm:rounded-2xl overflow-hidden shadow-2xl border-y sm:border border-white/5 mb-4 sm:mb-8">
+        <div className="bg-black sm:rounded-2xl overflow-hidden mb-4 sm:mb-6">
           <div className="aspect-video relative group nf-player">
             {/* key theo link: đổi server/định dạng là tạo iframe mới hẳn,
                 tránh trình duyệt/trang player giữ lại video cũ khi chỉ đổi src */}
@@ -337,10 +291,10 @@ export default function Watch() {
                 >
                   <Link
                     to={episodeLink(nextMerged)}
-                    className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg text-white font-bold text-xs sm:text-sm transition-all hover:bg-[#E5097F] hover:shadow-[0_0_20px_rgba(229,9,127,0.6)] group/btn"
+                    className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-black/80 rounded-lg text-white font-bold text-xs sm:text-sm transition-colors hover:bg-primary"
                   >
-                    <span className="tracking-wide">Tập tiếp theo</span>
-                    <ChevronsRight size={16} className="sm:w-[18px] sm:h-[18px] transition-transform group-hover/btn:translate-x-1" />
+                    Tập tiếp theo
+                    <ChevronRight size={16} />
                   </Link>
                 </motion.div>
               )}
@@ -350,21 +304,40 @@ export default function Watch() {
 
         <div className="px-4 sm:px-0">
           {IS_TV && <TvPlayerButton key={`${currentEpisode.slug}-${svIndex}`} />}
-          {/* Dual Selection: Server & Sub/Audio Format below player */}
-          <div className="bg-surface p-3 sm:p-4 rounded-2xl border border-white/5 mb-6 sm:mb-8 flex flex-wrap items-center gap-3 sm:gap-5">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold">
-              <span className="text-text-muted">Đang phát:</span>
-              <span className="text-primary">{formatEpisodeDisplay(currentEpisode.name)}</span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-black">{movie.name}</h1>
+              <p className="text-text-muted text-sm sm:text-base mt-1">
+                {isSeries ? formatEpisodeDisplay(currentEpisode.name) : movie.origin_name}
+              </p>
             </div>
 
-            <div className="h-4 w-px bg-white/10 hidden sm:block" />
+            {/* Chuyển tập ngay dưới khung phim */}
+            {isSeries && (prevMerged || nextMerged) && (
+              <div className="flex items-center gap-2 shrink-0">
+                {([[prevMerged, 'Tập trước'], [nextMerged, 'Tập sau']] as const).map(([item, label], i) =>
+                  item ? (
+                    <Link
+                      key={label}
+                      to={episodeLink(item)}
+                      className="flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/10 hover:bg-primary transition-colors whitespace-nowrap"
+                    >
+                      {i === 0 && <ChevronLeft size={16} />}
+                      {label}
+                      {i === 1 && <ChevronRight size={16} />}
+                    </Link>
+                  ) : null
+                )}
+              </div>
+            )}
+
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pb-6 mb-6 sm:mb-8 border-b border-white/10">
 
             {/* 1. Chọn Server (Chính thất / VF3 / Hiền Hồ) */}
-            <div className="flex flex-wrap items-center gap-2 max-w-full bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
-              <span className="text-text-muted text-xs font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
-                <Server size={13} className="text-primary" />
-                Server:
-              </span>
+            <div className="flex flex-wrap items-center gap-2 max-w-full">
+              <span className="text-text-muted text-sm mr-1">Server</span>
               <div className="flex flex-wrap gap-1.5">
                 {serverGroups.map((group) => {
                   const isGroupActive = activeServerGroup === group;
@@ -379,7 +352,7 @@ export default function Watch() {
                       <span
                         key={group}
                         title={`Nguồn này chưa có ${formatEpisodeDisplay(currentEpisode.name).toLowerCase()}`}
-                        className="px-3 py-1 rounded-lg text-xs font-bold border whitespace-nowrap bg-surface border-white/5 text-text-muted/40 cursor-not-allowed line-through decoration-white/20"
+                        className="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border whitespace-nowrap bg-surface border-white/5 text-text-muted/40 cursor-not-allowed line-through decoration-white/20"
                       >
                         {group}
                       </span>
@@ -391,9 +364,9 @@ export default function Watch() {
                       key={group}
                       to={dest ? `/watch/${movie.slug}?ep=${dest.ep.slug}&sv=${dest.svIdx}` : `/watch/${movie.slug}?ep=${currentEpisode.slug}&sv=${svIndex}`}
                       className={cn(
-                        "px-3 py-1 rounded-lg text-xs font-bold transition-all border whitespace-nowrap",
+                        "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all border whitespace-nowrap",
                         isGroupActive
-                          ? "bg-primary border-primary text-white shadow-[0_0_10px_rgba(229,9,127,0.3)]"
+                          ? "bg-white/15 border-white/50 text-white"
                           : "bg-surface border-white/5 text-text-muted hover:text-white hover:border-primary/50"
                       )}
                     >
@@ -406,11 +379,8 @@ export default function Watch() {
 
             {/* 2. Chọn Định dạng (Vietsub, Thuyết minh, Lồng tiếng...) */}
             {availableVersionsInGroup.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 max-w-full bg-[#1A1A1A] px-3 py-1.5 rounded-xl border border-white/5">
-                <span className="text-text-muted text-xs font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
-                  <Volume2 size={13} className="text-primary" />
-                  Định dạng:
-                </span>
+              <div className="flex flex-wrap items-center gap-2 max-w-full">
+                <span className="text-text-muted text-sm mr-1">Định dạng</span>
                 <div className="flex flex-wrap gap-1.5">
                   {availableVersionsInGroup.map(({ srv, idx }) => {
                     const src = currentMerged?.sources.find(s => s.svIdx === idx);
@@ -419,7 +389,7 @@ export default function Watch() {
                         <span
                           key={idx}
                           title={`Định dạng này chưa có ${formatEpisodeDisplay(currentEpisode.name).toLowerCase()}`}
-                          className="px-3 py-1 rounded-lg text-xs font-bold border whitespace-nowrap bg-surface border-white/5 text-text-muted/40 cursor-not-allowed line-through decoration-white/20"
+                          className="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border whitespace-nowrap bg-surface border-white/5 text-text-muted/40 cursor-not-allowed line-through decoration-white/20"
                         >
                           {srv.server_name}
                         </span>
@@ -430,9 +400,9 @@ export default function Watch() {
                       key={idx}
                       to={`/watch/${movie.slug}?ep=${src?.ep.slug || currentEpisode.slug}&sv=${idx}`}
                       className={cn(
-                        "px-3 py-1 rounded-lg text-xs font-bold transition-all border whitespace-nowrap",
+                        "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all border whitespace-nowrap",
                         svIndex === idx
-                          ? "bg-white/20 border-white text-white shadow-sm"
+                          ? "bg-white/15 border-white/50 text-white"
                           : "bg-surface border-white/5 text-text-muted hover:text-white hover:border-primary/50"
                       )}
                     >
@@ -447,36 +417,11 @@ export default function Watch() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Content */}
-            <div className="lg:col-span-2 space-y-6 sm:space-y-8">
-              <div>
-                <h1 className="text-xl sm:text-2xl md:text-3xl font-black mb-1 sm:mb-2">{movie.name}</h1>
-                <p className="text-primary font-bold text-sm sm:text-base">
-                  {formatEpisodeDisplay(currentEpisode.name)} • {currentServer?.server_group || DEFAULT_SERVER_LABEL} ({currentServer?.server_name})
-                </p>
-              </div>
-
+            <div className="lg:col-span-2 space-y-10">
               {/* Episode Selection */}
-              <section className="bg-surface p-4 sm:p-6 rounded-2xl border border-white/5">
-                <h3 className="text-base sm:text-lg font-bold mb-4 flex items-center gap-2">
-                  <List size={18} className="text-primary sm:w-5 sm:h-5" />
-                  Danh sách tập
-                </h3>
-                <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
-                  {mergedEpisodes.map((item) => (
-                    <Link
-                      key={item.key}
-                      to={episodeLink(item)}
-                      className={cn(
-                        "text-center py-2 rounded-lg text-xs sm:text-sm font-bold transition-all border",
-                        currentKey === item.key
-                          ? "bg-primary/20 border-primary text-primary"
-                          : "bg-background border-white/5 hover:border-primary/50"
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
+              <section>
+                <h2 className="text-lg font-bold mb-4">Danh sách tập</h2>
+                <EpisodeGrid items={mergedEpisodes} currentKey={currentKey} hrefOf={episodeLink} compact />
               </section>
 
             {/* Comments Section */}
@@ -485,37 +430,26 @@ export default function Watch() {
 
           {/* Sidebar */}
           <div className="space-y-8">
-            <section className="bg-surface p-6 rounded-2xl border border-white/5">
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Info size={20} className="text-primary" />
-                Thông tin phim
-              </h3>
-              <div className="space-y-4 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-text-muted">Năm:</span>
-                  <span>{movie.year}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-muted">Quốc gia:</span>
-                  <span>{movie.country?.[0]?.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-muted">Chất lượng:</span>
-                  <span className="text-primary">{movie.quality}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-muted">Ngôn ngữ:</span>
-                  <span>{movie.lang}</span>
-                </div>
+            <section>
+              <h2 className="text-lg font-bold mb-4">Thông tin phim</h2>
+              <div className="space-y-2.5 text-sm">
+                {([
+                  ['Năm', movie.year || ''],
+                  ['Quốc gia', movie.country?.[0]?.name],
+                  ['Chất lượng', movie.quality],
+                  ['Ngôn ngữ', movie.lang],
+                ] as const).map(([label, value]) => value ? (
+                  <div key={label} className="flex justify-between gap-4">
+                    <span className="text-text-muted">{label}</span>
+                    <span className="text-right">{value}</span>
+                  </div>
+                ) : null)}
               </div>
             </section>
 
             {/* Related Movies Section */}
             <section>
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Sparkles size={20} className="text-primary" />
-                Phim Đề Xuất
-              </h3>
+              <h2 className="text-lg font-bold mb-4">Phim đề xuất</h2>
               <div className="space-y-4">
                 {relatedMovies.length > 0 ? (
                   relatedMovies.map((m) => (
@@ -528,7 +462,7 @@ export default function Watch() {
                         <img 
                           src={getImageUrl(m.poster_url)} 
                           alt={m.name} 
-                          className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                          className="w-full h-full object-cover"
                           referrerPolicy="no-referrer"
                           onError={handleImageError}
                         />
@@ -538,7 +472,7 @@ export default function Watch() {
                           {m.name}
                         </h4>
                         <p className="text-xs text-text-muted mt-1">
-                          {m.year} • {movie.category?.[0]?.name || 'Phim'}
+                          {[m.year || null, shortEpisode(m.episode_current) || m.origin_name].filter(Boolean).join(' • ')}
                         </p>
                       </div>
                     </Link>
