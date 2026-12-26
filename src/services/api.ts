@@ -262,7 +262,8 @@ export const IMAGE_PLACEHOLDER =
   );
 
 export const getImageUrl = (url?: string) => {
-  if (!url) return IMAGE_PLACEHOLDER;
+  // API có lúc trả {} thay cho link ảnh: gọi .replace lên đó là sập cả trang
+  if (!url || typeof url !== 'string') return IMAGE_PLACEHOLDER;
 
   if (/^https?:\/\//i.test(url)) {
     // Các domain cũ / chết của KKPhim -> CDN hiện tại
@@ -411,6 +412,9 @@ const mapNguoncItem = (item: any): Movie => ({
   source: 'nguonc',
 });
 
+/** VSMov trả {} khi phim thiếu ảnh, coi như không có để còn lấy ảnh kia thay */
+const imageOrEmpty = (v: unknown): string => (typeof v === 'string' ? v : '');
+
 /** Map 1 item danh sách/tìm kiếm của VSMov (định dạng giống KKPhim nhưng ảnh đặt ngược) */
 const mapVsmovItem = (item: any): Movie => ({
   _id: `vs-${item.slug}`,
@@ -418,8 +422,8 @@ const mapVsmovItem = (item: any): Movie => ({
   slug: item.slug,
   origin_name: item.origin_name || item.name,
   // VSMov: thumb_url là ảnh dọc, poster_url là ảnh ngang
-  poster_url: item.thumb_url || item.poster_url || '',
-  thumb_url: item.poster_url || item.thumb_url || '',
+  poster_url: imageOrEmpty(item.thumb_url) || imageOrEmpty(item.poster_url),
+  thumb_url: imageOrEmpty(item.poster_url) || imageOrEmpty(item.thumb_url),
   year: toYear(item.year),
   modified: { time: item.modified?.time || '' },
   type: item.type || undefined,
